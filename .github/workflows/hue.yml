@@ -1,7 +1,7 @@
 name: Hue app
 
 # Builds an installable Hue APK on every push to hue, or to a hue-* branch while something is being tried out.
-# Signs with the HUE_KEYSTORE_* secrets once they exist. Until then it uses a throwaway
+# Signs with the HUE_SIGNING_KEY secret once it exists. Until then it uses a throwaway
 # key, so each test build has to be uninstalled before the next one is installed.
 
 on:
@@ -49,13 +49,17 @@ jobs:
 
       - name: Sign
         env:
-          KEYSTORE_BASE64: ${{ secrets.HUE_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.HUE_KEYSTORE_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.HUE_SIGNING_KEY }}
         run: |
           set -euo pipefail
           KS="$RUNNER_TEMP/hue.jks"
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          if [ -n "$SIGNING_KEY" ]; then
+            # The secret is one line, <password>:<base64 keystore>. Whitespace from copying it on a phone is dropped.
+            SIGNING_KEY="$(printf '%s' "$SIGNING_KEY" | tr -d '[:space:]')"
+            KEYSTORE_PASSWORD="${SIGNING_KEY%%:*}"
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            export KEYSTORE_PASSWORD
+            printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$KS"
           else
             echo "::warning::No signing key is set up, so this build uses a throwaway key. Uninstall it before installing another build."
             KEYSTORE_PASSWORD="$(openssl rand -hex 16)"

@@ -11,8 +11,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,13 +26,13 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -48,7 +50,6 @@ import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.SignalPreviewWrapper
 import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.horizontalGutters
 import org.signal.core.ui.compose.rememberIsSplitPaneSettings
 import org.signal.core.ui.compose.selectionHighlight
 import org.signal.core.ui.compose.theme.SignalTheme
@@ -484,6 +485,9 @@ private fun PaymentsRow(
   )
 }
 
+/** Hue: the profile block has one colour in light and dark mode, like the blocks in the chat list. */
+private val HueProfileColor = Color(0xFF8FC7FF)
+
 @Composable
 private fun ProfileRow(
   profile: AppSettingsState.Profile,
@@ -493,82 +497,89 @@ private fun ProfileRow(
 ) {
   val hasUsername = profile.username.isNotBlank()
 
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
+  Column(
     modifier = modifier
+      .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(28.dp))
+      .background(HueProfileColor)
       .clickable(onClick = { onEvent(AppSettingsEvent.ProfileClicked) })
-      .horizontalGutters()
+      .padding(20.dp)
       .testTag(AppSettingsTestTags.ROW_PROFILE)
   ) {
-    Box(
-      modifier = Modifier
-        .padding(vertical = 24.dp)
-        .size(80.dp)
+    Row(
+      verticalAlignment = Alignment.Top,
+      modifier = Modifier.fillMaxWidth()
     ) {
-      avatar()
-    }
-
-    Column(
-      modifier = Modifier
-        .weight(1f)
-        .padding(start = 24.dp, end = 12.dp)
-    ) {
-      Emojifier(text = profile.name) { annotatedString, inlineTextContentMap ->
-        Text(
-          text = annotatedString,
-          inlineContent = inlineTextContentMap,
-          style = MaterialTheme.typography.titleLarge,
-          modifier = Modifier.testTag(AppSettingsTestTags.TEXT_PROFILE_NAME)
-        )
+      Box(modifier = Modifier.size(64.dp)) {
+        avatar()
       }
 
-      if (profile.formattedPhoneNumber.isNotBlank()) {
-        Text(
-          text = profile.formattedPhoneNumber,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          style = TextStyle(
-            textDirection = TextDirection.ContentOrLtr
-          )
-        )
-      }
+      Spacer(modifier = Modifier.weight(1f))
 
       if (hasUsername) {
-        Text(
-          text = profile.username,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.testTag(AppSettingsTestTags.TEXT_USERNAME)
-        )
-      }
-
-      if (profile.about != null) {
-        Emojifier(
-          text = profile.about
-        ) { annotatedString, inlineTextContentMap ->
-          Text(
-            text = annotatedString,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            inlineContent = inlineTextContentMap,
-            modifier = Modifier
-              .padding(top = 8.dp)
-              .testTag(AppSettingsTestTags.TEXT_ABOUT)
+        IconButtons.IconButton(
+          onClick = { onEvent(AppSettingsEvent.UsernameLinkClicked) },
+          size = 44.dp,
+          colors = IconButtons.iconButtonColors(
+            containerColor = Color.Black,
+            contentColor = Color.White
+          ),
+          modifier = Modifier.testTag(AppSettingsTestTags.BUTTON_USERNAME_LINK)
+        ) {
+          Icon(
+            painter = SignalIcons.QrCode.painter,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(20.dp)
           )
         }
       }
     }
 
+    Emojifier(text = profile.name) { annotatedString, inlineTextContentMap ->
+      Text(
+        text = annotatedString,
+        inlineContent = inlineTextContentMap,
+        color = Color.Black,
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier
+          .padding(top = 16.dp)
+          .testTag(AppSettingsTestTags.TEXT_PROFILE_NAME)
+      )
+    }
+
+    if (profile.formattedPhoneNumber.isNotBlank()) {
+      Text(
+        text = profile.formattedPhoneNumber,
+        color = Color.Black,
+        style = MaterialTheme.typography.bodyLarge.copy(
+          textDirection = TextDirection.ContentOrLtr
+        )
+      )
+    }
+
     if (hasUsername) {
-      IconButtons.IconButton(
-        onClick = { onEvent(AppSettingsEvent.UsernameLinkClicked) },
-        size = 36.dp,
-        colors = IconButtons.iconButtonColors(
-          containerColor = SignalTheme.colors.colorSecondaryContainer1
-        ),
-        modifier = Modifier.testTag(AppSettingsTestTags.BUTTON_USERNAME_LINK)
-      ) {
-        Icon(
-          painter = SignalIcons.QrCode.painter,
-          contentDescription = null,
-          modifier = Modifier.size(20.dp)
+      Text(
+        text = profile.username,
+        color = Color.Black,
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.testTag(AppSettingsTestTags.TEXT_USERNAME)
+      )
+    }
+
+    if (profile.about != null) {
+      Emojifier(
+        text = profile.about
+      ) { annotatedString, inlineTextContentMap ->
+        Text(
+          text = annotatedString,
+          color = Color.Black,
+          style = MaterialTheme.typography.bodyLarge,
+          inlineContent = inlineTextContentMap,
+          modifier = Modifier
+            .padding(top = 8.dp)
+            .testTag(AppSettingsTestTags.TEXT_ABOUT)
         )
       }
     }

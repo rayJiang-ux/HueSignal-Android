@@ -7,7 +7,7 @@ An unofficial, restyled build of Signal for Android. Not affiliated with or endo
 - Change styling and layout only. Leave encryption, networking and database code as upstream has it.
 - Work on the `hue` branch. Keep `main` identical to `signalapp/Signal-Android`.
 - Mark changes inside upstream files with a `Hue:` comment, so merges are easy to follow.
-- Never commit a signing key. It lives in the repository secrets `HUE_KEYSTORE_BASE64` and `HUE_KEYSTORE_PASSWORD` (key alias `hue`).
+- Never commit a signing key. It lives in the repository secret `HUE_SIGNING_KEY`, as `<password>:<base64 keystore>` (key alias `hue`).
 
 ## Updating
 
@@ -22,6 +22,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `HueColors.kt`: each chat's colour, from its avatar colour. `Recipient.kt` uses it for the background and your bubbles when nothing else was picked
 - `HueBlocks.kt` and `hue_conversation_list_block.xml`: the two newest unread, unmuted chats become blocks. The database is untouched, only the first page is reordered
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu, and the tab's main action in the top bar
+- `AppSettingsScreen.kt`: the profile is a colour block
+- Splash, notification and in-app logos use the three blocks
 - `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface
 
 ## Design: Colour
@@ -38,6 +40,4 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 - Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The blocks have to be rebuilt there when it becomes the default
 - The camera shortcut on the chat list is gone; the camera is still inside each chat
-- Settings still has the original layout, without the colour profile block
-- Alternate app icons, splash screen and notification icon still use Signal's artwork
-- Instant push under the new application ID is untested
+- The alternate app icons in Appearance still use Signal's artwork. Replace or remove them before giving the app to anyone else
