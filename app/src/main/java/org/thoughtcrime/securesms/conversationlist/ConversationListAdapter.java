@@ -187,9 +187,10 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
       HeaderViewHolder casted       = (HeaderViewHolder) holder;
       Conversation     conversation = Objects.requireNonNull(getItem(position));
 
-      // Hue: the boxes need no heading, so theirs shrinks to a gap. It has to stay in the list, because it counts towards the list's paging.
-      casted.itemView.getLayoutParams().height = conversation.getType() == Conversation.Type.PINNED_HEADER ? ViewUtil.dpToPx(8) : ViewGroup.LayoutParams.WRAP_CONTENT;
-      casted.headerText.setVisibility(conversation.getType() == Conversation.Type.PINNED_HEADER ? View.GONE : View.VISIBLE);
+      // Hue: a heading is marked when all of its chats are in boxes, and then shrinks to a gap. It has to stay in the list, because it counts towards the list's paging.
+      boolean isHeadingHidden = conversation.getHueBox() != null;
+      casted.itemView.getLayoutParams().height = isHeadingHidden ? ViewUtil.dpToPx(8) : ViewGroup.LayoutParams.WRAP_CONTENT;
+      casted.headerText.setVisibility(isHeadingHidden ? View.GONE : View.VISIBLE);
 
       switch (conversation.getType()) {
         case PINNED_HEADER:

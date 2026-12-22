@@ -434,7 +434,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
     chatFolderSelectionDecoration = new ChatFolderSelectionDecoration(requireContext());
     chatFolderSelectionDecoration.attachTo(chatFolderList);
 
-    // Hue: a grid, so that pinned chats can be boxes side by side.
+    // Hue: a grid, so that unread chats can be boxes side by side.
     GridLayoutManager gridLayoutManager = new GridLayoutManager(requireActivity(), HueBoxes.COLUMNS);
     gridLayoutManager.setSpanSizeLookup(new HueBoxes.SpanLookup(() -> list != null && defaultAdapter != null && list.getAdapter() == defaultAdapter ? defaultAdapter.getCurrentList() : null));
     list.setLayoutManager(gridLayoutManager);

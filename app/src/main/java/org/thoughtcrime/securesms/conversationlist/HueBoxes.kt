@@ -36,13 +36,14 @@ data class HueBox(val start: Int, val span: Int, val size: Size) {
 }
 
 /**
- * Shows the pinned chats as boxes at the top of the chat list. A box keeps its place, because pinned chats keep theirs.
+ * Shows the unread chats as boxes at the top of the chat list, newest first.
  */
 object HueBoxes {
 
   const val COLUMNS = 6
 
-  private const val MAX_UNREAD_BOXES = 2
+  /** Three rows. Further unread chats stay ordinary rows, so the boxes can't push the list off the screen for good. */
+  private const val MAX_BOXES = 6
 
   private val ROWS = listOf(
     listOf(HueBox(0, 4, HueBox.Size.LARGE), HueBox(4, 2, HueBox.Size.NARROW)),
@@ -53,24 +54,26 @@ object HueBoxes {
   private val FULL_ROW = HueBox(0, COLUMNS, HueBox.Size.WIDE)
 
   /**
-   * Gives the pinned chats in the first page their boxes. If nothing is pinned, the newest unread chats that aren't
-   * muted move to the top and get them instead. Nothing is added or removed, so the list's paging is unaffected.
+   * Moves the newest unread chats in the first page to the top and gives them their boxes. Muted chats stay where they
+   * are. Nothing is added or removed, so the list's paging is unaffected.
    */
   @JvmStatic
   fun arrange(firstPage: List<Conversation>): List<Conversation> {
-    val pinned = firstPage.filter { it.type == Conversation.Type.THREAD && it.threadRecord.isPinned }
-
-    if (pinned.isNotEmpty()) {
-      val boxes = pinned.zip(layout(pinned.size)).toMap()
-      return firstPage.map { conversation -> boxes[conversation]?.let { Conversation(conversation.threadRecord, it) } ?: conversation }
-    }
-
     val unread = firstPage
       .filter { it.type == Conversation.Type.THREAD && !it.threadRecord.isRead && !it.threadRecord.isArchived && !it.threadRecord.recipient.isMuted }
       .sortedByDescending { it.threadRecord.date }
-      .take(MAX_UNREAD_BOXES)
+      .take(MAX_BOXES)
 
-    return unread.zip(layout(unread.size)) { conversation, box -> Conversation(conversation.threadRecord, box) } + (firstPage - unread.toSet())
+    if (unread.isEmpty()) {
+      return firstPage
+    }
+
+    val boxes = unread.zip(layout(unread.size)) { conversation, box -> Conversation(conversation.threadRecord, box) }
+    val rows = firstPage - unread.toSet()
+    val hasPinnedRow = rows.any { it.type == Conversation.Type.THREAD && it.threadRecord.isPinned }
+
+    // When every pinned chat is in a box, the "Pinned" heading has nothing below it. It is marked, so that the list can hide it.
+    return boxes + rows.map { if (it.type == Conversation.Type.PINNED_HEADER && !hasPinnedRow) Conversation(it.threadRecord, FULL_ROW) else it }
   }
 
   /** The boxes for [count] chats. One left alone in the last row fills it. */
