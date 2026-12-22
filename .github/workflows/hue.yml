@@ -1,0 +1,79 @@
+name: Hue app
+
+# Builds an installable Hue APK on every push to the hue branch.
+# Signs with the HUE_KEYSTORE_* secrets once they exist. Until then it uses a throwaway
+# key, so each test build has to be uninstalled before the next one is installed.
+
+on:
+  push:
+    branches: [hue]
+  workflow_dispatch:
+
+concurrency:
+  group: hue-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Free up disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/az /usr/local/share/powershell /usr/local/share/chromium
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92 # v6
+
+      # The project asks for 12 GB of Gradle heap plus 4 GB for Kotlin; the free runner has 16 GB in all.
+      - name: Fit the build into the free runner
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo 'org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dcom.android.tools.r8.deterministicdebugging=true -Dfile.encoding=UTF-8'
+            echo 'kotlin.daemon.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m'
+            echo 'org.gradle.workers.max=3'
+          } >> ~/.gradle/gradle.properties
+          sudo fallocate -l 10G /hue-swap && sudo chmod 600 /hue-swap && sudo mkswap /hue-swap && sudo swapon /hue-swap || true
+
+      - name: Build
+        run: ./gradlew :Signal-Android:assembleGithubProdRelease --no-configuration-cache --stacktrace
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.HUE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.HUE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/hue.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          else
+            echo "::warning::No signing key is set up, so this build uses a throwaway key. Uninstall it before installing another build."
+            KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            export KEYSTORE_PASSWORD
+            keytool -genkeypair -keystore "$KS" -storepass:env KEYSTORE_PASSWORD -alias hue -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Hue test build"
+          fi
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          APK="$(find app/build/outputs/apk/githubProd/release -name '*arm64-v8a*.apk' | head -1)"
+          test -n "$APK"
+          mkdir -p out
+          "$TOOLS/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias hue --ks-pass env:KEYSTORE_PASSWORD --out out/hue-arm64.apk "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" verify --print-certs out/hue-arm64.apk
+          rm -f "$KS"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: hue-arm64
+          path: out/hue-arm64.apk
+          if-no-files-found: error

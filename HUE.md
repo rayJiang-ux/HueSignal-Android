@@ -1,0 +1,36 @@
+# Hue
+
+An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
+
+## Rules
+
+- Change styling and layout only. Leave encryption, networking and database code as upstream has it.
+- Work on the `hue` branch. Keep `main` identical to `signalapp/Signal-Android`.
+- Mark changes inside upstream files with a `Hue:` comment, so merges are easy to follow.
+- Never commit a signing key. It lives in the repository secrets `HUE_KEYSTORE_BASE64` and `HUE_KEYSTORE_PASSWORD` (key alias `hue`).
+
+## Updating
+
+Sync `main` with upstream, merge it into `hue`, and push `hue`. Do this for every Signal release, and quickly for security fixes.
+The 60-day expiry counts from the newest commit on `hue`, so a restyling commit resets it without bringing in Signal's fixes. Don't use the expiry warning as the reminder to update.
+
+## Changed so far
+
+- Own application ID (`io.github.rayjiangux.messenger`), name and default icon
+- The welcome screen offers "Link your account" first on phones
+- `.github/workflows/hue.yml` builds the app
+
+## Design: Colour
+
+- Every chat has its own colour, which fills the conversation background
+- Your bubbles are black and theirs are white; a reply shows its quote in a shaded block inside the bubble
+- In dark mode the background is a deep shade of the chat's colour and your bubbles are the bright one
+- The two newest unread chats are big colour blocks at the top of the list; other unread chats are normal rows with a coloured count
+- The bottom menu floats, and only the selected tab shows its label
+- New chat is a pencil in the top bar
+- Typeface: Bricolage Grotesque
+
+## Not done yet
+
+- Alternate app icons, splash screen and notification icon still use Signal's artwork
+- Instant push under the new application ID is untested

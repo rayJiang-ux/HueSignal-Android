@@ -537,6 +537,7 @@ private fun RestoreActionRow(
 }
 
 private const val TABLET_MIN_DIAGONAL_INCHES = 7f
+private const val HUE_LINK_FIRST_ON_PHONES = true
 
 @Composable
 private fun rememberDisplayLinkAndSyncAsPrimaryPath(isLinkAndSyncAvailable: Boolean): State<Boolean> {
@@ -556,7 +557,9 @@ private fun rememberDisplayLinkAndSyncAsPrimaryPath(isLinkAndSyncAvailable: Bool
   }
 
   // A hinge means a foldable, which counts as a phone rather than a tablet.
-  return rememberUpdatedState(isLinkAndSyncAvailable && (!supportsTelephony || (isLargeDevice && !hasHinge)))
+  // Hue: phones lead with linking too. Registering a number here would sign the official app out of it.
+  val isPhone = supportsTelephony && (!isLargeDevice || hasHinge)
+  return rememberUpdatedState(isLinkAndSyncAvailable && (HUE_LINK_FIRST_ON_PHONES || !isPhone))
 }
 
 @AllDevicePreviews

@@ -250,6 +250,9 @@ android {
   }
 
   defaultConfig {
+    // Hue: own ID, so the app installs beside official Signal. Never change it: Android would treat the result as a different app.
+    applicationId = "io.github.rayjiangux.messenger"
+
     if (currentHotfixVersion >= maxHotfixVersions) {
       throw AssertionError("Hotfix version offset is too large!")
     }
