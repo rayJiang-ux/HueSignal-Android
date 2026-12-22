@@ -31,7 +31,9 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.TouchDelegate;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
@@ -110,9 +112,6 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   @SuppressWarnings("unused")
   private final static String TAG = Log.tag(ConversationListItem.class);
 
-  private static final float HUE_FIRST_BLOCK_TEXT_SP  = 26f;
-  private static final float HUE_SECOND_BLOCK_TEXT_SP = 21f;
-
   private final Rect                      conversationAvatarTouchDelegateBounds    = new Rect();
   private final Rect                      newConversationAvatarTouchDelegateBounds = new Rect();
   private final Observer<Recipient>       recipientObserver                        = this::onRecipientChanged;
@@ -151,7 +150,8 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   private LiveData<SpannableString> displayBody;
   private Disposable                joinMembersDisposable = Disposable.empty();
   private Runnable                  updateDateView = null;
-  private int                       hueBlock       = 0;
+  private HueBox                    hueBox         = null;
+  private ImageView                 huePictureView;
 
   public ConversationListItem(Context context) {
     this(context, null);
@@ -182,6 +182,12 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     this.thumbTarget             = new GlideLiveDataTarget(thumbSize, thumbSize);
     this.searchStyleFactory      = () -> new CharacterStyle[] { new ForegroundColorSpan(ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface)), SpanUtil.getBoldSpan() };
 
+    this.huePictureView          = findViewById(R.id.hue_box_picture);
+
+    if (huePictureView != null) {
+      setClipToOutline(true);
+    }
+
     getLayoutTransition().setDuration(150);
     getLayoutTransition().setAnimateParentHierarchy(false);
   }
@@ -193,6 +199,11 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   @Override
   protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
     super.onLayout(changed, left, top, right, bottom);
+
+    // Hue: a box has no avatar to tap.
+    if (hueBox != null) {
+      return;
+    }
 
     contactPhotoImage.getHitRect(newConversationAvatarTouchDelegateBounds);
 
@@ -248,6 +259,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     observeRecipient(lifecycleOwner, thread.getRecipient().live());
     observeDisplayBody(null, null);
     joinMembersDisposable.dispose();
+    bindHueBox();
 
     SpannableStringBuilder suffix = null;
     if (appendSystemContactIcon && recipient.get().isSystemContact() && !recipient.get().getShowVerified()) {
@@ -262,13 +274,13 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
 
       this.fromView.setText(recipient.get(), SearchUtil.getHighlightedSpan(locale, searchStyleFactory, name, highlightSubstring, SearchUtil.MATCH_ALL), suffix, true, false, showPinned && thread.isPinned());
     } else {
-      this.fromView.setText(recipient.get(), recipient.get().getDisplayName(getContext()), suffix, true, false, showPinned && thread.isPinned());
+      this.fromView.setText(recipient.get(), getHueName(recipient.get()), suffix, true, false, showPinned && thread.isPinned() && hueBox == null);
     }
 
     this.typingThreads = typingThreads;
     updateTypingIndicator(typingThreads);
 
-    LiveData<SpannableString> displayBody = getThreadDisplayBody(getContext(), thread, requestManager, thumbSize, thumbTarget);
+    LiveData<SpannableString> displayBody = getThreadDisplayBody(getContext(), thread, requestManager, thumbSize, isHuePictureShown() ? null : thumbTarget);
     setSubjectViewText(displayBody.getValue());
     observeDisplayBody(lifecycleOwner, displayBody);
 
@@ -302,20 +314,107 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   }
 
   /**
-   * Hue: which of the colour blocks at the top of the list this is, or 0 for an ordinary row. Set before binding.
+   * Hue: the chat's box at the top of the list, or null for an ordinary row. Set before binding.
    */
-  void setHueBlock(int hueBlock) {
-    this.hueBlock = hueBlock;
+  void setHueBox(@Nullable HueBox hueBox) {
+    this.hueBox = hueBox;
+  }
+
+  boolean isHueBox() {
+    return hueBox != null;
   }
 
   /**
-   * Hue: fills a block with the chat's colour. An ordinary row shows the colour in its unread count.
+   * Hue: gives a box its margins and text size, and shows the photo or video if that is the newest message.
+   */
+  private void bindHueBox() {
+    if (hueBox == null) {
+      return;
+    }
+
+    HueBox.Size        size   = hueBox.getSize();
+    int                outer  = (int) DimensionUnit.DP.toPixels(12);
+    int                inner  = (int) DimensionUnit.DP.toPixels(4);
+    MarginLayoutParams params = (MarginLayoutParams) getLayoutParams();
+
+    params.setMarginStart(hueBox.isFirstInRow() ? outer : inner);
+    params.setMarginEnd(hueBox.isLastInRow() ? outer : inner);
+    setLayoutParams(params);
+
+    boolean showPicture = isHuePictureShown();
+    int     padding     = (int) DimensionUnit.DP.toPixels(size.getPaddingDp());
+    View    text        = findViewById(R.id.hue_box_text);
+
+    text.setPaddingRelative(padding, showPicture ? 0 : padding, padding, 0);
+    findViewById(R.id.hue_box_footer).setPaddingRelative(padding, 0, padding, padding - (int) DimensionUnit.DP.toPixels(2));
+
+    // Without a picture the text takes the room above the name. With one, it is a single line below the picture.
+    LinearLayout.LayoutParams textParams = (LinearLayout.LayoutParams) text.getLayoutParams();
+    textParams.height    = showPicture ? ViewGroup.LayoutParams.WRAP_CONTENT : 0;
+    textParams.weight    = showPicture ? 0f : 1f;
+    textParams.topMargin = showPicture ? (int) DimensionUnit.DP.toPixels(8) : 0;
+    text.setLayoutParams(textParams);
+
+    subjectView.setTextSize(TypedValue.COMPLEX_UNIT_SP, showPicture ? 15f : size.getTextSizeSp());
+    subjectView.setLineSpacing(0f, 1f);
+    subjectView.setMaxLines(showPicture ? 1 : size.getMaxLines());
+
+    if (showPicture) {
+      huePictureView.setVisibility(VISIBLE);
+      requestManager.asBitmap()
+                    .load(new DecryptableUri(thread.getSnippetUri()))
+                    .centerCrop()
+                    .into(huePictureView);
+    } else {
+      requestManager.clear(huePictureView);
+      huePictureView.setVisibility(GONE);
+    }
+  }
+
+  /**
+   * Hue: a box is as tall as its message needs. The list then stretches it to match the box next to it.
+   */
+  @Override
+  protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+    if (hueBox == null || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+      super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+      return;
+    }
+
+    HueBox.Size size = hueBox.getSize();
+    int         height;
+
+    if (isHuePictureShown()) {
+      float fontScale = Math.max(1f, getResources().getConfiguration().fontScale);
+      height = (int) (DimensionUnit.DP.toPixels(size.getPictureHeightDp()) * fontScale);
+    } else {
+      View content = findViewById(R.id.hue_box_content);
+      content.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+      height = Math.max((int) DimensionUnit.DP.toPixels(size.getMinHeightDp()), content.getMeasuredHeight());
+    }
+
+    super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+  }
+
+  private boolean isHuePictureShown() {
+    return hueBox != null && HueBoxes.hasPicture(thread);
+  }
+
+  /**
+   * Hue: a box has little room, so it uses the short form of a person's name.
+   */
+  private @NonNull String getHueName(@NonNull Recipient recipient) {
+    return hueBox != null && !recipient.isGroup() ? recipient.getShortDisplayName(getContext()) : recipient.getDisplayName(getContext());
+  }
+
+  /**
+   * Hue: fills a box with the chat's colour. An ordinary row shows the colour in its unread count.
    */
   private void applyHueColors(@NonNull Recipient recipient) {
     int color   = HueColors.chatColor(recipient);
     int onColor = HueColors.onColor(color);
 
-    if (hueBlock == 0) {
+    if (hueBox == null) {
       unreadIndicator.setBackgroundTintList(ColorStateList.valueOf(color));
       unreadIndicator.setTextColor(onColor);
       return;
@@ -324,13 +423,11 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     setBackgroundTintList(ColorStateList.valueOf(color));
     fromView.setTextColor(onColor);
     subjectView.setTextColor(onColor);
-    dateView.setTextColor(onColor);
-    unreadIndicator.setTextColor(onColor);
-    subjectView.setTextSize(TypedValue.COMPLEX_UNIT_SP, hueBlock == 1 ? HUE_FIRST_BLOCK_TEXT_SP : HUE_SECOND_BLOCK_TEXT_SP);
-
-    if (unreadCount > 0) {
-      unreadIndicator.setText(getContext().getString(R.string.hue_new_message_count, unreadCount));
-    }
+    deliveryStatusIndicator.setTint(onColor);
+    unreadIndicator.setBackgroundTintList(ColorStateList.valueOf(onColor));
+    unreadIndicator.setTextColor(color);
+    unreadMentions.setBackgroundTintList(ColorStateList.valueOf(onColor));
+    ((ImageView) unreadMentions).setImageTintList(ColorStateList.valueOf(color));
   }
 
   private void setBadgeFromRecipient(Recipient recipient) {
@@ -444,6 +541,10 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     observeDisplayBody(null, null);
     joinMembersDisposable.dispose();
     updateDateView = null;
+
+    if (huePictureView != null && requestManager != null) {
+      requestManager.clear(huePictureView);
+    }
   }
 
   @Override
@@ -629,7 +730,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
       }
       fromView.setText(recipient, SearchUtil.getHighlightedSpan(locale, searchStyleFactory, new SpannableString(name), highlightSubstring, SearchUtil.MATCH_ALL), null, thread != null, false, thread != null && thread.isPinned());
     } else {
-      fromView.setText(recipient, recipient.getDisplayName(getContext()), null, true, false, thread != null && thread.isPinned());
+      fromView.setText(recipient, getHueName(recipient), null, true, false, thread != null && thread.isPinned() && hueBox == null);
     }
     contactPhotoImage.setAvatar(requestManager, recipient, !batchMode, false);
     setBadgeFromRecipient(recipient);
@@ -640,7 +741,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
                                                                          @NonNull ThreadWithRecipient thread,
                                                                          @NonNull RequestManager requestManager,
                                                                          @Px int thumbSize,
-                                                                         @NonNull GlideLiveDataTarget thumbTarget)
+                                                                         @Nullable GlideLiveDataTarget thumbTarget)
   {
     int defaultTint = ContextCompat.getColor(context, R.color.signal_text_secondary);
 
@@ -774,7 +875,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
                                                                      @NonNull ThreadWithRecipient thread,
                                                                      @NonNull RequestManager requestManager,
                                                                      @Px int thumbSize,
-                                                                     @NonNull GlideLiveDataTarget thumbTarget)
+                                                                     @Nullable GlideLiveDataTarget thumbTarget)
   {
     if (thread.getSnippetUri() == null) {
       return LiveDataUtil.just(body);
@@ -792,6 +893,11 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
       bodyWithoutMediaPrefix.replace(0, thread.getExtra().getStickerEmoji().length(), "");
     } else {
       return LiveDataUtil.just(body);
+    }
+
+    // Hue: a box shows the picture itself, so its text needs no miniature.
+    if (thumbTarget == null) {
+      return LiveDataUtil.just(StringUtil.trim(bodyWithoutMediaPrefix));
     }
 
     requestManager.asBitmap()

@@ -50,6 +50,7 @@ import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
@@ -433,7 +434,10 @@ public class ConversationListFragment extends MainFragment implements Conversati
     chatFolderSelectionDecoration = new ChatFolderSelectionDecoration(requireContext());
     chatFolderSelectionDecoration.attachTo(chatFolderList);
 
-    list.setLayoutManager(new LinearLayoutManager(requireActivity()));
+    // Hue: a grid, so that pinned chats can be boxes side by side.
+    GridLayoutManager gridLayoutManager = new GridLayoutManager(requireActivity(), HueBoxes.COLUMNS);
+    gridLayoutManager.setSpanSizeLookup(new HueBoxes.SpanLookup(() -> list != null && defaultAdapter != null && list.getAdapter() == defaultAdapter ? defaultAdapter.getCurrentList() : null));
+    list.setLayoutManager(gridLayoutManager);
     list.setItemAnimator(itemAnimator);
     list.addItemDecoration(archiveDecoration);
     CachedInflater.from(list.getContext()).cacheUntilLimit(R.layout.conversation_list_item_view, list, 10);
@@ -1850,6 +1854,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
           viewHolder instanceof ConversationListAdapter.EmptyFolderViewHolder ||
           mainToolbarViewModel.isInActionMode() ||
           viewHolder.itemView.isSelected() ||
+          (viewHolder.itemView instanceof ConversationListItem && ((ConversationListItem) viewHolder.itemView).isHueBox()) ||
           activeAdapter == searchAdapter)
       {
         return 0;

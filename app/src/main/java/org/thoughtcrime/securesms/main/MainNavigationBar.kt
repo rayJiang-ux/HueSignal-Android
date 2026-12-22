@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.colorResource
@@ -65,10 +65,12 @@ import org.thoughtcrime.securesms.R
 
 private val LOTTIE_SIZE = 28.dp
 
+private val HueTabShape = RoundedCornerShape(24.dp)
+
 /**
  * Chats list bottom navigation bar.
  *
- * Hue: floats over the list, and only the selected tab shows its label.
+ * Hue: each tab is a box that floats over the list, and only the selected one shows its label.
  */
 @Composable
 fun MainNavigationBar(
@@ -76,42 +78,34 @@ fun MainNavigationBar(
   onDestinationSelected: (MainListRoute) -> Unit,
   modifier: Modifier = Modifier
 ) {
-  Surface(
-    shape = CircleShape,
-    color = SignalTheme.colors.colorSurface5,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    shadowElevation = 8.dp,
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
     modifier = modifier
-      .padding(horizontal = 20.dp, vertical = 12.dp)
+      .padding(horizontal = 12.dp, vertical = 12.dp)
       .widthIn(max = 420.dp)
       .fillMaxWidth()
       .height(if (state.compact) 52.dp else 64.dp)
+      .selectableGroup()
   ) {
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier
-        .padding(6.dp)
-        .selectableGroup()
-    ) {
-      state.destinations.forEach { destination ->
-        val selected = state.currentListLocation.tab == destination
-        val weight by animateFloatAsState(targetValue = if (selected) 1.5f else 1f, label = "HueTabWeight")
+    state.destinations.forEach { destination ->
+      val selected = state.currentListLocation.tab == destination
+      val weight by animateFloatAsState(targetValue = if (selected) 1.7f else 1f, label = "HueTabWeight")
 
-        HueNavigationTab(
-          destination = destination,
-          selected = selected,
-          count = when (destination) {
-            MainListRoute.Archive -> error("Not supported")
-            MainListRoute.Chats -> state.chatsCount
-            MainListRoute.Calls -> state.callsCount
-            MainListRoute.Stories -> state.storiesCount
-          },
-          onClick = { onDestinationSelected(destination) },
-          modifier = Modifier
-            .weight(weight)
-            .fillMaxHeight()
-        )
-      }
+      HueNavigationTab(
+        destination = destination,
+        selected = selected,
+        count = when (destination) {
+          MainListRoute.Archive -> error("Not supported")
+          MainListRoute.Chats -> state.chatsCount
+          MainListRoute.Calls -> state.callsCount
+          MainListRoute.Stories -> state.storiesCount
+        },
+        onClick = { onDestinationSelected(destination) },
+        modifier = Modifier
+          .weight(weight)
+          .fillMaxHeight()
+      )
     }
   }
 }
@@ -131,8 +125,9 @@ private fun HueNavigationTab(
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier
-      .clip(CircleShape)
-      .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+      .shadow(elevation = 6.dp, shape = HueTabShape)
+      .clip(HueTabShape)
+      .background(if (selected) MaterialTheme.colorScheme.primary else SignalTheme.colors.colorSurface5)
       .selectable(
         selected = selected,
         role = Role.Tab,

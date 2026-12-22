@@ -42,7 +42,7 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
   private static final int TYPE_CLEAR_FILTER_EMPTY  = 7;
   private static final int TYPE_CHAT_FOLDER_EMPTY   = 8;
   private static final int TYPE_EMPTY_ARCHIVED      = 9;
-  private static final int TYPE_HUE_BLOCK           = 10;
+  private static final int TYPE_HUE_BOX             = 10;
 
   private enum Payload {
     TYPING_INDICATOR,
@@ -92,8 +92,8 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
       });
 
       return holder;
-    } else if (viewType == TYPE_THREAD || viewType == TYPE_HUE_BLOCK) {
-      View itemView = viewType == TYPE_HUE_BLOCK ? LayoutInflater.from(parent.getContext()).inflate(R.layout.hue_conversation_list_block, parent, false)
+    } else if (viewType == TYPE_THREAD || viewType == TYPE_HUE_BOX) {
+      View itemView = viewType == TYPE_HUE_BOX ? LayoutInflater.from(parent.getContext()).inflate(R.layout.hue_conversation_list_box, parent, false)
                                                  : CachedInflater.from(parent.getContext()).inflate(R.layout.conversation_list_item_view, parent, false);
 
       ConversationViewHolder holder = new ConversationViewHolder(itemView);
@@ -168,12 +168,12 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
 
   @Override
   public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-    if (holder.getItemViewType() == TYPE_ACTION || holder.getItemViewType() == TYPE_THREAD || holder.getItemViewType() == TYPE_HUE_BLOCK) {
+    if (holder.getItemViewType() == TYPE_ACTION || holder.getItemViewType() == TYPE_THREAD || holder.getItemViewType() == TYPE_HUE_BOX) {
       ConversationViewHolder casted       = (ConversationViewHolder) holder;
       Conversation           conversation = Objects.requireNonNull(getItem(position));
 
       if (holder.itemView instanceof ConversationListItem) {
-        ((ConversationListItem) holder.itemView).setHueBlock(conversation.getHueBlock());
+        ((ConversationListItem) holder.itemView).setHueBox(conversation.getHueBox());
       }
 
       casted.getConversationListItem().bind(lifecycleOwner,
@@ -186,6 +186,11 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
     } else if (holder.getItemViewType() == TYPE_HEADER) {
       HeaderViewHolder casted       = (HeaderViewHolder) holder;
       Conversation     conversation = Objects.requireNonNull(getItem(position));
+
+      // Hue: the boxes need no heading, so theirs shrinks to a gap. It has to stay in the list, because it counts towards the list's paging.
+      casted.itemView.getLayoutParams().height = conversation.getType() == Conversation.Type.PINNED_HEADER ? ViewUtil.dpToPx(8) : ViewGroup.LayoutParams.WRAP_CONTENT;
+      casted.headerText.setVisibility(conversation.getType() == Conversation.Type.PINNED_HEADER ? View.GONE : View.VISIBLE);
+
       switch (conversation.getType()) {
         case PINNED_HEADER:
           casted.headerText.setText(R.string.conversation_list__pinned);
@@ -265,7 +270,7 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
       case CHAT_FOLDER_EMPTY:
         return TYPE_CHAT_FOLDER_EMPTY;
       case THREAD:
-        return conversation.getHueBlock() > 0 ? TYPE_HUE_BLOCK : TYPE_THREAD;
+        return conversation.getHueBox() != null ? TYPE_HUE_BOX : TYPE_THREAD;
       case ARCHIVED_EMPTY:
         return TYPE_EMPTY_ARCHIVED;
       case EMPTY:

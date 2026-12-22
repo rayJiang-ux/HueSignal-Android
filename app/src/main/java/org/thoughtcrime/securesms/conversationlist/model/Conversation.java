@@ -1,24 +1,28 @@
 package org.thoughtcrime.securesms.conversationlist.model;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
+import org.thoughtcrime.securesms.conversationlist.HueBox;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
+
+import java.util.Objects;
 
 public class Conversation {
   private final ThreadWithRecipient threadRecord;
   private final Type                type;
-  private final int                 hueBlock;
+  private final HueBox              hueBox;
 
   public Conversation(@NonNull ThreadWithRecipient threadRecord) {
-    this(threadRecord, 0);
+    this(threadRecord, null);
   }
 
   /**
-   * @param hueBlock Hue: 1 or 2 if this is one of the colour blocks at the top of the chat list, otherwise 0.
+   * @param hueBox Hue: the chat's box at the top of the chat list, or null for an ordinary row.
    */
-  public Conversation(@NonNull ThreadWithRecipient threadRecord, int hueBlock) {
+  public Conversation(@NonNull ThreadWithRecipient threadRecord, @Nullable HueBox hueBox) {
     this.threadRecord = threadRecord;
-    this.hueBlock     = hueBlock;
+    this.hueBox       = hueBox;
     if (this.threadRecord.getThreadId() < 0) {
       type = Type.valueOf(this.threadRecord.getBody());
     } else {
@@ -30,8 +34,8 @@ public class Conversation {
     return threadRecord;
   }
 
-  public int getHueBlock() {
-    return hueBlock;
+  public @Nullable HueBox getHueBox() {
+    return hueBox;
   }
 
   public @NonNull Type getType() {
@@ -43,12 +47,12 @@ public class Conversation {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     Conversation that = (Conversation) o;
-    return hueBlock == that.hueBlock && threadRecord.equals(that.threadRecord);
+    return Objects.equals(hueBox, that.hueBox) && threadRecord.equals(that.threadRecord);
   }
 
   @Override
   public int hashCode() {
-    return 31 * threadRecord.hashCode() + hueBlock;
+    return 31 * threadRecord.hashCode() + Objects.hashCode(hueBox);
   }
 
   public enum Type {

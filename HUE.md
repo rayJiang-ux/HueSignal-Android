@@ -2,6 +2,8 @@
 
 An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
 
+**This is the `hue-bento` trial branch.** It tries the Bento home screen on top of `hue`. If it is kept, merge it into `hue` and remove this paragraph. If not, delete the branch.
+
 ## Rules
 
 - Change styling and layout only. Leave encryption, networking and database code as upstream has it.
@@ -22,8 +24,9 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `HueColors.kt`: each chat's colour, from the colour picker or else its avatar colour. `Recipient.kt` uses it for the background and your bubbles. A picked wallpaper replaces the background, and a picked colour then goes on the bubbles
 - `conversation/colors/ui/`, `ChatWallpaperFragment.java`: the picker sets and previews the whole chat's colour
 - `ConversationTitleView.java`: the name, subtitle, verified mark and timer take black or white to suit the chat's colour
-- `HueBlocks.kt` and `hue_conversation_list_block.xml`: the two newest unread, unmuted chats become blocks. The database is untouched, only the first page is reordered
-- `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu, and the tab's main action in the top bar
+- `HueBoxes.kt` and `hue_conversation_list_box.xml`: the pinned chats become boxes in a six-column grid (`ConversationListFragment.java`). With nothing pinned, the two newest unread, unmuted chats do. The database is untouched, only the first page is changed
+- `ConversationListItem.java`: fills a box, shows its photo or video, and makes it as tall as its message needs. Boxes can't be swiped to archive; the long-press menu still does it
+- `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, and the tab's main action in the top bar
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
 - `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface
@@ -33,14 +36,17 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Every chat has its own colour, which fills the conversation background
 - Your bubbles are black and theirs are white; a reply shows its quote in a shaded block inside the bubble
 - In dark mode the background is a deep shade of the chat's colour and your bubbles are the bright one
-- The two newest unread chats are big colour blocks at the top of the list; other unread chats are normal rows with a coloured count
-- The bottom menu floats, and only the selected tab shows its label
+- Pinned chats (up to Signal's limit of four) are colour boxes at the top of the list and keep their place. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
+- Other chats are normal rows, with a coloured count when unread
+- The bottom menu is three floating boxes, and only the selected tab shows its label
 - New chat is a pencil in the top bar
 - Typeface: Bricolage Grotesque
 
 ## Not done yet
 
+- Bento covers the home screen only. Inside a chat nothing has changed yet
+- A voice message shows as text in its box
 - In light mode the phone's own status bar icons stay dark, also over the dark green and purple chats
-- Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The blocks have to be rebuilt there when it becomes the default
+- Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The boxes have to be rebuilt there when it becomes the default
 - The camera shortcut on the chat list is gone; the camera is still inside each chat
 - The alternate app icons in Appearance still use Signal's artwork. Replace or remove them before giving the app to anyone else
