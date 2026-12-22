@@ -8,6 +8,7 @@ import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.Material3OnScrollHelper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.wallpaper.SingleColorChatWallpaper
 
 /**
  * Scroll helper to manage the color state of the top bar and status bar.
@@ -32,15 +33,20 @@ class ConversationToolbarOnScrollHelper(
     get() = when {
       incognito -> ColorSet(R.color.conversation_toolbar_color_incognito)
       releaseNotesProvider() -> ColorSet(R.color.release_notes_toolbar_scrolled)
-      else -> ColorSet(getActiveToolbarColor(wallpaperProvider() != null))
+      else -> ColorSet(getActiveToolbarColor(wallpaperProvider() != null), toolbarColor = solidWallpaperColor())
     }
 
   override val inactiveColorSet: ColorSet
     get() = when {
       incognito -> ColorSet(R.color.conversation_toolbar_color_incognito)
       releaseNotesProvider() -> ColorSet(R.color.release_notes_toolbar_transparent)
-      else -> ColorSet(getInactiveToolbarColor(wallpaperProvider() != null))
+      else -> ColorSet(getInactiveToolbarColor(wallpaperProvider() != null), toolbarColor = solidWallpaperColor())
     }
+
+  /** Hue: over a solid colour, the toolbar is that colour too. */
+  private fun solidWallpaperColor(): Int? {
+    return (wallpaperProvider() as? SingleColorChatWallpaper)?.color
+  }
 
   @ColorRes
   private fun getActiveToolbarColor(hasWallpaper: Boolean): Int {

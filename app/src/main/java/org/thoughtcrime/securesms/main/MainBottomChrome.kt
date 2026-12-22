@@ -74,17 +74,7 @@ fun MainBottomChrome(
       .animateContentSize()
       .then(if (navigationType == NavigationType.RAIL) Modifier.windowInsetsPadding(WindowInsets.navigationBarsCompat) else Modifier)
   ) {
-    if (state.mainToolbarMode == MainToolbarMode.FULL && navigationType != NavigationType.RAIL) {
-      Box(
-        contentAlignment = Alignment.CenterEnd,
-        modifier = Modifier.fillMaxWidth()
-      ) {
-        MainFloatingActionButtons(
-          destination = state.destination,
-          callback = callback
-        )
-      }
-    }
+    // Hue: new chat, new call and the stories camera are in the toolbar, see MainToolbar.
 
     if (state.mainToolbarMode == MainToolbarMode.FULL) {
       MainMegaphoneContainer(

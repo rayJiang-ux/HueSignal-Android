@@ -629,33 +629,33 @@ class MainActivity :
       ) {
         MainToolbar(
           state = mainToolbarState,
-          callback = toolbarCallback
+          callback = toolbarCallback,
+          actionButtonsCallback = if (navigationType == NavigationType.BAR) mainBottomChromeCallback else null
         )
 
         Box(modifier = Modifier.weight(1f)) {
           content()
 
-          MainBottomChrome(
-            state = bottomChromeState,
-            callback = mainBottomChromeCallback,
-            megaphoneActionController = megaphoneActionController,
-            modifier = Modifier.align(Alignment.BottomCenter)
-          )
-        }
-
-        if (navigationType == NavigationType.BAR && mainToolbarState.mode == MainToolbarMode.FULL) {
+          // Hue: the navigation bar floats over the list, with the rest of the chrome stacked above it.
           Column(
-            modifier = Modifier
-              .clip(contentLayoutData.navigationBarShape)
-              .background(color = SignalTheme.colors.colorSurface2)
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.BottomCenter)
           ) {
-            MainNavigationBar(
-              state = mainNavigationState,
-              onDestinationSelected = mainNavigationCallback
+            MainBottomChrome(
+              state = bottomChromeState,
+              callback = mainBottomChromeCallback,
+              megaphoneActionController = megaphoneActionController
             )
 
-            if (!isSplitPane) {
-              Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBarsCompat))
+            if (navigationType == NavigationType.BAR && mainToolbarState.mode == MainToolbarMode.FULL) {
+              MainNavigationBar(
+                state = mainNavigationState,
+                onDestinationSelected = mainNavigationCallback
+              )
+
+              if (!isSplitPane) {
+                Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBarsCompat))
+              }
             }
           }
         }

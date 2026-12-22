@@ -11,13 +11,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import org.signal.core.ui.CoreUiDependencies
+import org.signal.core.ui.R
 import org.signal.core.ui.compose.ProvideIncognitoKeyboard
+
+/** Hue: the app's typeface. */
+val HueFontFamily = FontFamily(
+  Font(R.font.hue_regular, FontWeight.Normal),
+  Font(R.font.hue_medium, FontWeight.Medium),
+  Font(R.font.hue_semibold, FontWeight.SemiBold),
+  Font(R.font.hue_bold, FontWeight.Bold)
+)
 
 /**
  * Headings and labels hyphenate a word too long for its line, rather than breaking it at an arbitrary letter. This also
@@ -25,70 +36,83 @@ import org.signal.core.ui.compose.ProvideIncognitoKeyboard
  */
 private val typography = Typography().run {
   copy(
-    displayLarge = displayLarge.copy(hyphens = Hyphens.Auto),
-    displayMedium = displayMedium.copy(hyphens = Hyphens.Auto),
-    displaySmall = displaySmall.copy(hyphens = Hyphens.Auto),
+    displayLarge = displayLarge.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    displayMedium = displayMedium.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    displaySmall = displaySmall.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
     headlineLarge = headlineLarge.copy(
+      fontFamily = HueFontFamily,
+      fontWeight = FontWeight.Bold,
       fontSize = 32.sp,
       lineHeight = 40.sp,
       letterSpacing = 0.sp,
       hyphens = Hyphens.Auto
     ),
     headlineMedium = headlineMedium.copy(
+      fontFamily = HueFontFamily,
+      fontWeight = FontWeight.Bold,
       fontSize = 28.sp,
       lineHeight = 36.sp,
       letterSpacing = 0.sp,
       hyphens = Hyphens.Auto
     ),
-    headlineSmall = headlineSmall.copy(hyphens = Hyphens.Auto),
+    headlineSmall = headlineSmall.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
     titleLarge = titleLarge.copy(
+      fontFamily = HueFontFamily,
+      fontWeight = FontWeight.Bold,
       fontSize = 22.sp,
       lineHeight = 28.sp,
       letterSpacing = 0.sp,
       hyphens = Hyphens.Auto
     ),
     titleMedium = titleMedium.copy(
+      fontFamily = HueFontFamily,
       fontSize = 18.sp,
       lineHeight = 24.sp,
       letterSpacing = 0.0125.sp,
-      fontFamily = FontFamily.SansSerif,
       fontStyle = FontStyle.Normal,
       hyphens = Hyphens.Auto
     ),
     titleSmall = titleSmall.copy(
+      fontFamily = HueFontFamily,
       fontSize = 16.sp,
       lineHeight = 22.sp,
       letterSpacing = 0.0125.sp,
       hyphens = Hyphens.Auto
     ),
     bodyLarge = bodyLarge.copy(
+      fontFamily = HueFontFamily,
       fontSize = 16.sp,
       lineHeight = 22.sp,
       letterSpacing = 0.0125.sp
     ),
     bodyMedium = bodyMedium.copy(
+      fontFamily = HueFontFamily,
       fontSize = 14.sp,
       lineHeight = 20.sp,
       letterSpacing = 0.0107.sp
     ),
     bodySmall = bodySmall.copy(
+      fontFamily = HueFontFamily,
       fontSize = 13.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.0192.sp
     ),
     labelLarge = labelLarge.copy(
+      fontFamily = HueFontFamily,
       fontSize = 14.sp,
       lineHeight = 20.sp,
       letterSpacing = 0.0107.sp,
       hyphens = Hyphens.Auto
     ),
     labelMedium = labelMedium.copy(
+      fontFamily = HueFontFamily,
       fontSize = 13.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.0192.sp,
       hyphens = Hyphens.Auto
     ),
     labelSmall = labelSmall.copy(
+      fontFamily = HueFontFamily,
       fontSize = 12.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.025.sp,
@@ -98,25 +122,25 @@ private val typography = Typography().run {
 }
 
 private val lightColorScheme = lightColorScheme(
-  primary = Color(0xFF2C58C3),
-  primaryContainer = Color(0xFFD2DFFB),
-  secondary = Color(0xFF586071),
-  secondaryContainer = Color(0xFFDCE5F9),
-  surface = Color(0xFFFBFCFF),
-  surfaceContainerLow = Color(0xFFF2F5F9),
-  surfaceContainerHighest = Color(0xFFE7EBF3),
-  surfaceVariant = Color(0xFFE7EBF3),
-  background = Color(0xFFFBFCFF),
+  primary = Color(0xFF000000),
+  primaryContainer = Color(0xFFE6E6E6),
+  secondary = Color(0xFF595959),
+  secondaryContainer = Color(0xFFE9E9E9),
+  surface = Color(0xFFFFFFFF),
+  surfaceContainerLow = Color(0xFFF6F6F6),
+  surfaceContainerHighest = Color(0xFFEDEDED),
+  surfaceVariant = Color(0xFFEDEDED),
+  background = Color(0xFFFFFFFF),
   error = Color(0xFFBA1B1B),
   errorContainer = Color(0xFFFFDAD4),
   onPrimary = Color(0xFFFFFFFF),
-  onPrimaryContainer = Color(0xFF051845),
+  onPrimaryContainer = Color(0xFF000000),
   onSecondary = Color(0xFFFFFFFF),
-  onSecondaryContainer = Color(0xFF151D2C),
-  onSurface = Color(0xFF1B1B1D),
-  onSurfaceVariant = Color(0xFF545863),
-  onBackground = Color(0xFF1B1D1D),
-  outline = Color(0xFF808389)
+  onSecondaryContainer = Color(0xFF000000),
+  onSurface = Color(0xFF000000),
+  onSurfaceVariant = Color(0xFF595959),
+  onBackground = Color(0xFF000000),
+  outline = Color(0xFF808080)
 )
 
 private val lightExtendedColors = ExtendedColors(
@@ -124,12 +148,12 @@ private val lightExtendedColors = ExtendedColors(
   neutralFill = Color(0x1A000000),
   colorOnCustom = Color(0xFFFFFFFF),
   colorOnCustomVariant = Color(0xB3FFFFFF),
-  colorSecondaryContainer1 = Color(0xFFF5F8FD),
-  colorSurface1 = Color(0xFFF1F3F8),
-  colorSurface2 = Color(0xFFEDF0F6),
-  colorSurface3 = Color(0xFFE8ECF4),
-  colorSurface4 = Color(0xFFE6EAF3),
-  colorSurface5 = Color(0xFFE3E7F1),
+  colorSecondaryContainer1 = Color(0xFFF6F6F6),
+  colorSurface1 = Color(0xFFF6F6F6),
+  colorSurface2 = Color(0xFFF1F1F1),
+  colorSurface3 = Color(0xFFECECEC),
+  colorSurface4 = Color(0xFFE8E8E8),
+  colorSurface5 = Color(0xFFE3E3E3),
   colorSurfaceVariantFill = Color(0xCCFFFFFF),
   colorTransparent1 = Color(0x14FFFFFF),
   colorTransparent2 = Color(0x29FFFFFF),
@@ -156,12 +180,12 @@ private val darkExtendedColors = ExtendedColors(
   neutralFill = Color(0x33FFFFFF),
   colorOnCustom = Color(0xFFFFFFFF),
   colorOnCustomVariant = Color(0x18FFFFFF),
-  colorSecondaryContainer1 = Color(0xFF585C6D),
-  colorSurface1 = Color(0xFF23242A),
-  colorSurface2 = Color(0xFF272A31),
-  colorSurface3 = Color(0xFF2C2F37),
-  colorSurface4 = Color(0xFF2E3039),
-  colorSurface5 = Color(0xFF31343E),
+  colorSecondaryContainer1 = Color(0xFF4A4A4A),
+  colorSurface1 = Color(0xFF161616),
+  colorSurface2 = Color(0xFF1C1C1C),
+  colorSurface3 = Color(0xFF222222),
+  colorSurface4 = Color(0xFF262626),
+  colorSurface5 = Color(0xFF2B2B2B),
   colorSurfaceVariantFill = Color(0x33FFFFFF),
   colorTransparent1 = Color(0x0AFFFFFF),
   colorTransparent2 = Color(0x1FFFFFFF),
@@ -184,25 +208,25 @@ private val darkExtendedColors = ExtendedColors(
 )
 
 private val darkColorScheme = darkColorScheme(
-  primary = Color(0xFFB6C5FA),
-  primaryContainer = Color(0xFF464B5C),
-  secondary = Color(0xFFC1C6DD),
-  secondaryContainer = Color(0xFF414659),
-  surface = Color(0xFF1B1C1F),
-  surfaceContainerLow = Color(0xFF23242A),
-  surfaceContainerHighest = Color(0xFF303133),
-  surfaceVariant = Color(0xFF303133),
-  background = Color(0xFF1B1C1F),
+  primary = Color(0xFFFFFFFF),
+  primaryContainer = Color(0xFF3A3A3A),
+  secondary = Color(0xFFC8C8C8),
+  secondaryContainer = Color(0xFF383838),
+  surface = Color(0xFF000000),
+  surfaceContainerLow = Color(0xFF161616),
+  surfaceContainerHighest = Color(0xFF262626),
+  surfaceVariant = Color(0xFF262626),
+  background = Color(0xFF000000),
   error = Color(0xFFFFB4A9),
   errorContainer = Color(0xFF930006),
-  onPrimary = Color(0xFF1E2438),
-  onPrimaryContainer = Color(0xFFDBE1FC),
-  onSecondary = Color(0xFF2A3042),
-  onSecondaryContainer = Color(0xFFDCE1F9),
-  onSurface = Color(0xFFE2E1E5),
-  onSurfaceVariant = Color(0xFFBEBFC5),
-  onBackground = Color(0xFFE2E1E5),
-  outline = Color(0xFF5C5E65)
+  onPrimary = Color(0xFF000000),
+  onPrimaryContainer = Color(0xFFFFFFFF),
+  onSecondary = Color(0xFF1A1A1A),
+  onSecondaryContainer = Color(0xFFFFFFFF),
+  onSurface = Color(0xFFFFFFFF),
+  onSurfaceVariant = Color(0xFFB3B3B3),
+  onBackground = Color(0xFFFFFFFF),
+  outline = Color(0xFF6E6E6E)
 )
 
 private val lightSnackbarColors = SnackbarColors(

@@ -101,7 +101,7 @@
     <color name="conversation_item_sent_view_once_opened">@color/transparent_white_90</color>
     <color name="conversation_typing_indicator_foreground_tint_normal">@color/signal_colorOnSurfaceVariant</color>
     <color name="conversation_typing_indicator_foreground_tint_wallpaper">@color/signal_colorNeutralVariantInverse</color>
-    <color name="conversation_navigation_wallpaper">#80FFFFFF</color>
+    <color name="conversation_navigation_wallpaper">#00FFFFFF</color>
 
     <color name="wallpaper_bubble_color">@color/signal_colorTransparent4</color>
     <color name="sticky_header_foreground_wallpaper">@color/signal_colorNeutralVariantInverse</color>
@@ -153,7 +153,7 @@
     <color name="tooltip_default_color">@color/signal_colorSecondaryContainer</color>
 
     <color name="wallpaper_preview_background">@color/transparent_white_30</color>
-    <color name="wallpaper_compose_background">@color/signal_colorTransparent4</color>
+    <color name="wallpaper_compose_background">@color/signal_colorNeutral</color>
     <color name="conversation_send_button_tint">@color/signal_colorNeutral</color>
     <color name="conversation_outgoing_body_color">@color/signal_colorNeutral</color>
     <color name="conversation_outgoing_footer_color">@color/signal_colorNeutralVariant</color>
@@ -164,17 +164,17 @@
     <color name="settings_ripple_color">@color/transparent_black_10</color>
 
     <color name="quote_view_background_incoming_wallpaper">@color/signal_colorTransparentInverse2</color>
-    <color name="quote_view_bar_incoming_wallpaper">@color/signal_colorTransparentInverse2</color>
+    <color name="quote_view_bar_incoming_wallpaper">@android:color/transparent</color>
     <color name="quote_view_foreground_incoming_wallpaper">@color/signal_colorNeutralInverse</color>
-    <color name="quote_view_background_outgoing_wallpaper">@color/signal_neutralSurface</color>
-    <color name="quote_view_bar_outgoing_wallpaper">@color/signal_colorOnCustom</color>
-    <color name="quote_view_foreground_outgoing_wallpaper">@color/signal_colorOnSurface</color>
+    <color name="quote_view_background_outgoing_wallpaper">#38FFFFFF</color>
+    <color name="quote_view_bar_outgoing_wallpaper">@android:color/transparent</color>
+    <color name="quote_view_foreground_outgoing_wallpaper">@color/signal_colorNeutral</color>
     <color name="quote_view_background_incoming_normal">@color/signal_colorTransparent3</color>
-    <color name="quote_view_bar_incoming_normal">@color/signal_colorOnCustom</color>
+    <color name="quote_view_bar_incoming_normal">@android:color/transparent</color>
     <color name="quote_view_foreground_incoming_normal">@color/signal_colorOnSurface</color>
-    <color name="quote_view_background_outgoing_normal">@color/signal_colorTransparent4</color>
-    <color name="quote_view_bar_outgoing_normal">@color/signal_colorOnCustom</color>
-    <color name="quote_view_foreground_outgoing_normal">@color/signal_colorOnSurface</color>
+    <color name="quote_view_background_outgoing_normal">#38FFFFFF</color>
+    <color name="quote_view_bar_outgoing_normal">@android:color/transparent</color>
+    <color name="quote_view_foreground_outgoing_normal">@color/signal_colorNeutral</color>
     <color name="quote_view_label_background_incoming_normal">@color/signal_colorOnSurface_8</color>
     <color name="quote_view_label_background_incoming_wallpaper">@color/signal_colorOnSurface_8</color>
     <color name="quote_view_label_background_outgoing_normal">@color/transparent_white_36</color>

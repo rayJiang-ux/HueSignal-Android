@@ -42,6 +42,7 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
   private static final int TYPE_CLEAR_FILTER_EMPTY  = 7;
   private static final int TYPE_CHAT_FOLDER_EMPTY   = 8;
   private static final int TYPE_EMPTY_ARCHIVED      = 9;
+  private static final int TYPE_HUE_BLOCK           = 10;
 
   private enum Payload {
     TYPING_INDICATOR,
@@ -91,9 +92,11 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
       });
 
       return holder;
-    } else if (viewType == TYPE_THREAD) {
-      ConversationViewHolder holder = new ConversationViewHolder(CachedInflater.from(parent.getContext())
-                                                                               .inflate(R.layout.conversation_list_item_view, parent, false));
+    } else if (viewType == TYPE_THREAD || viewType == TYPE_HUE_BLOCK) {
+      View itemView = viewType == TYPE_HUE_BLOCK ? LayoutInflater.from(parent.getContext()).inflate(R.layout.hue_conversation_list_block, parent, false)
+                                                 : CachedInflater.from(parent.getContext()).inflate(R.layout.conversation_list_item_view, parent, false);
+
+      ConversationViewHolder holder = new ConversationViewHolder(itemView);
 
       holder.itemView.setOnClickListener(v -> {
         int position = holder.getAdapterPosition();
@@ -165,9 +168,13 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
 
   @Override
   public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-    if (holder.getItemViewType() == TYPE_ACTION || holder.getItemViewType() == TYPE_THREAD) {
+    if (holder.getItemViewType() == TYPE_ACTION || holder.getItemViewType() == TYPE_THREAD || holder.getItemViewType() == TYPE_HUE_BLOCK) {
       ConversationViewHolder casted       = (ConversationViewHolder) holder;
       Conversation           conversation = Objects.requireNonNull(getItem(position));
+
+      if (holder.itemView instanceof ConversationListItem) {
+        ((ConversationListItem) holder.itemView).setHueBlock(conversation.getHueBlock());
+      }
 
       casted.getConversationListItem().bind(lifecycleOwner,
                                             conversation.getThreadRecord(),
@@ -258,7 +265,7 @@ class ConversationListAdapter extends ListAdapter<Conversation, RecyclerView.Vie
       case CHAT_FOLDER_EMPTY:
         return TYPE_CHAT_FOLDER_EMPTY;
       case THREAD:
-        return TYPE_THREAD;
+        return conversation.getHueBlock() > 0 ? TYPE_HUE_BLOCK : TYPE_THREAD;
       case ARCHIVED_EMPTY:
         return TYPE_EMPTY_ARCHIVED;
       case EMPTY:

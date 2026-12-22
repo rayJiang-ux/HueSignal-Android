@@ -19,6 +19,10 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Own application ID (`io.github.rayjiangux.messenger`), name and default icon
 - The welcome screen offers "Link your account" first on phones
 - `.github/workflows/hue.yml` builds the app
+- `HueColors.kt`: each chat's colour, from its avatar colour. `Recipient.kt` uses it for the background and your bubbles when nothing else was picked
+- `HueBlocks.kt` and `hue_conversation_list_block.xml`: the two newest unread, unmuted chats become blocks. The database is untouched, only the first page is reordered
+- `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu, and the tab's main action in the top bar
+- `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface
 
 ## Design: Colour
 
@@ -32,5 +36,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 ## Not done yet
 
+- Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The blocks have to be rebuilt there when it becomes the default
+- The camera shortcut on the chat list is gone; the camera is still inside each chat
+- Settings still has the original layout, without the colour profile block
 - Alternate app icons, splash screen and notification icon still use Signal's artwork
 - Instant push under the new application ID is untested

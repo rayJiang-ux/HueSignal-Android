@@ -90,8 +90,8 @@
     <dimen name="conversation_item_reply_size">38dp</dimen>
     <dimen name="conversation_item_avatar_size">28dp</dimen>
 
-    <dimen name="quote_corner_radius_large">10dp</dimen>
-    <dimen name="quote_corner_radius_bottom">4dp</dimen>
+    <dimen name="quote_corner_radius_large">14dp</dimen>
+    <dimen name="quote_corner_radius_bottom">8dp</dimen>
     <dimen name="quote_corner_radius_preview">18dp</dimen>
     <dimen name="quote_thumb_size">60dp</dimen>
     <dimen name="quote_story_thumb_width">40dp</dimen>

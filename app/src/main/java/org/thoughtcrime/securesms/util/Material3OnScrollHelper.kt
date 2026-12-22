@@ -97,7 +97,7 @@ open class Material3OnScrollHelper(
 
     animator?.cancel()
     val colorSet = if (active == true) activeColorSet else inactiveColorSet
-    setToolbarColor(ContextCompat.getColor(activity, colorSet.toolbarColorRes))
+    setToolbarColor(colorSet.resolveToolbarColor())
     setChatFolderColor(ContextCompat.getColor(activity, colorSet.chatFolderColorRes))
   }
 
@@ -119,8 +119,8 @@ open class Material3OnScrollHelper(
       val endColorSet = if (isActive) activeColorSet else inactiveColorSet
 
       if (hadActiveState) {
-        val startToolbarColor = ContextCompat.getColor(activity, startColorSet.toolbarColorRes)
-        val endToolbarColor = ContextCompat.getColor(activity, endColorSet.toolbarColorRes)
+        val startToolbarColor = startColorSet.resolveToolbarColor()
+        val endToolbarColor = endColorSet.resolveToolbarColor()
         val startChatFolderColor = ContextCompat.getColor(activity, startColorSet.chatFolderColorRes)
         val endChatFolderColor = ContextCompat.getColor(activity, endColorSet.chatFolderColorRes)
 
@@ -163,6 +163,13 @@ open class Material3OnScrollHelper(
    */
   data class ColorSet(
     @ColorRes val toolbarColorRes: Int,
-    @ColorRes val chatFolderColorRes: Int = toolbarColorRes
+    @ColorRes val chatFolderColorRes: Int = toolbarColorRes,
+    /** Hue: a colour that is only known at runtime, used in place of [toolbarColorRes]. */
+    @ColorInt val toolbarColor: Int? = null
   )
+
+  @ColorInt
+  private fun ColorSet.resolveToolbarColor(): Int {
+    return toolbarColor ?: ContextCompat.getColor(activity, toolbarColorRes)
+  }
 }

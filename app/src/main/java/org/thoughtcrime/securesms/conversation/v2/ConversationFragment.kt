@@ -54,6 +54,7 @@ import android.widget.TextView.OnEditorActionListener
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
+import androidx.annotation.ColorInt
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
@@ -252,6 +253,7 @@ import org.thoughtcrime.securesms.conversation.ShowAdminsBottomSheetDialog
 import org.thoughtcrime.securesms.conversation.clicklisteners.PollVotesFragment
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV2
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.conversation.colors.RecyclerViewColorizer
 import org.thoughtcrime.securesms.conversation.drafts.DraftRepository
 import org.thoughtcrime.securesms.conversation.drafts.DraftRepository.ShareOrDraftData
@@ -430,6 +432,7 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import org.signal.appsettings.R as AppSettingsR
 import org.signal.core.ui.R as CoreUiR
 import org.signal.core.util.R as CoreUtilsR
+import org.thoughtcrime.securesms.wallpaper.SingleColorChatWallpaper
 
 /**
  * A single unified fragment for Conversations.
@@ -2322,10 +2325,7 @@ class ConversationFragment :
     if (!resources.isSplitPane() || isFullScreenPane) {
       binding.toolbar.setNavigationIcon(CoreUiR.drawable.symbol_arrow_start_24)
       binding.toolbar.navigationIcon?.setTint(
-        ContextCompat.getColor(
-          requireContext(),
-          if (viewModel.wallpaperSnapshot != null) CoreUiR.color.signal_colorNeutralInverse else CoreUiR.color.signal_colorOnSurface
-        )
+        getToolbarTint(viewModel.wallpaperSnapshot, wallpaperEnabled = viewModel.wallpaperSnapshot != null)
       )
       binding.toolbar.setNavigationContentDescription(R.string.ConversationFragment__content_description_back_button)
       binding.toolbar.setNavigationOnClickListener {
@@ -2411,14 +2411,7 @@ class ConversationFragment :
 
     val wallpaperEnabled = chatWallpaper != null || recipient.isReleaseNotes
 
-    val toolbarTint = ContextCompat.getColor(
-      requireContext(),
-      if (wallpaperEnabled) {
-        CoreUiR.color.signal_colorNeutralInverse
-      } else {
-        CoreUiR.color.signal_colorOnSurface
-      }
-    )
+    val toolbarTint = getToolbarTint(chatWallpaper, wallpaperEnabled)
 
     binding.toolbar.setTitleTextColor(toolbarTint)
     binding.toolbar.setActionItemTint(toolbarTint)
@@ -2450,6 +2443,19 @@ class ConversationFragment :
 
     if (!inputPanel.isHidden) {
       setNavBarBackgroundColor(wallpaperEnabled)
+    }
+  }
+
+  /** Hue: the toolbar takes the chat's colour, so what sits on it has to read against that. */
+  @ColorInt
+  private fun getToolbarTint(wallpaper: ChatWallpaper?, wallpaperEnabled: Boolean): Int {
+    return if (wallpaper is SingleColorChatWallpaper) {
+      HueColors.onColor(wallpaper.color)
+    } else {
+      ContextCompat.getColor(
+        requireContext(),
+        if (wallpaperEnabled) CoreUiR.color.signal_colorNeutralInverse else CoreUiR.color.signal_colorOnSurface
+      )
     }
   }
 

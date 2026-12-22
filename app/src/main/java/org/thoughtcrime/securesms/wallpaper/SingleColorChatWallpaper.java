@@ -30,7 +30,7 @@ public final class SingleColorChatWallpaper implements ChatWallpaper, Parcelable
   private final @ColorInt int   color;
   private final           float dimLevelInDarkTheme;
 
-  SingleColorChatWallpaper(@ColorInt int color, float dimLevelInDarkTheme) {
+  public SingleColorChatWallpaper(@ColorInt int color, float dimLevelInDarkTheme) {
     this.color               = color;
     this.dimLevelInDarkTheme = dimLevelInDarkTheme;
   }

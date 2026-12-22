@@ -17,6 +17,7 @@
 package org.thoughtcrime.securesms.conversationlist;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -27,6 +28,7 @@ import android.text.style.CharacterStyle;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.TouchDelegate;
 import android.view.View;
 import android.widget.ImageView;
@@ -38,6 +40,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -69,6 +72,7 @@ import org.signal.emoji.EmojiStrings;
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView;
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchData;
 import org.thoughtcrime.securesms.conversation.MessageStyler;
+import org.thoughtcrime.securesms.conversation.colors.HueColors;
 import org.thoughtcrime.securesms.conversationlist.model.ConversationSet;
 import org.thoughtcrime.securesms.database.MessageTypes;
 import org.thoughtcrime.securesms.database.ThreadTable;
@@ -106,8 +110,8 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   @SuppressWarnings("unused")
   private final static String TAG = Log.tag(ConversationListItem.class);
 
-  private final static Typeface BOLD_TYPEFACE  = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-  private final static Typeface LIGHT_TYPEFACE = Typeface.create("sans-serif", Typeface.NORMAL);
+  private static final float HUE_FIRST_BLOCK_TEXT_SP  = 26f;
+  private static final float HUE_SECOND_BLOCK_TEXT_SP = 21f;
 
   private final Rect                      conversationAvatarTouchDelegateBounds    = new Rect();
   private final Rect                      newConversationAvatarTouchDelegateBounds = new Rect();
@@ -147,6 +151,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   private LiveData<SpannableString> displayBody;
   private Disposable                joinMembersDisposable = Disposable.empty();
   private Runnable                  updateDateView = null;
+  private int                       hueBlock       = 0;
 
   public ConversationListItem(Context context) {
     this(context, null);
@@ -268,7 +273,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     observeDisplayBody(lifecycleOwner, displayBody);
 
     if (thread.getDate() > 0) {
-      dateView.setTypeface(thread.isRead() ? LIGHT_TYPEFACE : BOLD_TYPEFACE);
+      dateView.setTypeface(ResourcesCompat.getFont(getContext(), thread.isRead() ? org.signal.core.ui.R.font.hue_regular : org.signal.core.ui.R.font.hue_medium));
       dateView.setTextColor(thread.isRead() ? ContextCompat.getColor(getContext(), R.color.signal_text_secondary)
                                             : ContextCompat.getColor(getContext(), R.color.signal_text_primary));
 
@@ -292,7 +297,40 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     setSelectedConversations(selectedConversations);
     setBadgeFromRecipient(recipient.get());
     setUnreadIndicator(thread);
+    applyHueColors(recipient.get());
     this.contactPhotoImage.setAvatar(requestManager, recipient.get(), !batchMode);
+  }
+
+  /**
+   * Hue: which of the colour blocks at the top of the list this is, or 0 for an ordinary row. Set before binding.
+   */
+  void setHueBlock(int hueBlock) {
+    this.hueBlock = hueBlock;
+  }
+
+  /**
+   * Hue: fills a block with the chat's colour. An ordinary row shows the colour in its unread count.
+   */
+  private void applyHueColors(@NonNull Recipient recipient) {
+    int color   = HueColors.chatColor(recipient);
+    int onColor = HueColors.onColor(color);
+
+    if (hueBlock == 0) {
+      unreadIndicator.setBackgroundTintList(ColorStateList.valueOf(color));
+      unreadIndicator.setTextColor(onColor);
+      return;
+    }
+
+    setBackgroundTintList(ColorStateList.valueOf(color));
+    fromView.setTextColor(onColor);
+    subjectView.setTextColor(onColor);
+    dateView.setTextColor(onColor);
+    unreadIndicator.setTextColor(onColor);
+    subjectView.setTextSize(TypedValue.COMPLEX_UNIT_SP, hueBlock == 1 ? HUE_FIRST_BLOCK_TEXT_SP : HUE_SECOND_BLOCK_TEXT_SP);
+
+    if (unreadCount > 0) {
+      unreadIndicator.setText(getContext().getString(R.string.hue_new_message_count, unreadCount));
+    }
   }
 
   private void setBadgeFromRecipient(Recipient recipient) {
@@ -595,6 +633,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     }
     contactPhotoImage.setAvatar(requestManager, recipient, !batchMode, false);
     setBadgeFromRecipient(recipient);
+    applyHueColors(recipient);
   }
 
   private static @NonNull LiveData<SpannableString> getThreadDisplayBody(@NonNull Context context,

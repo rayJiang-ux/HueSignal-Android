@@ -1,12 +1,12 @@
 name: Hue app
 
-# Builds an installable Hue APK on every push to the hue branch.
+# Builds an installable Hue APK on every push to hue, or to a hue-* branch while something is being tried out.
 # Signs with the HUE_KEYSTORE_* secrets once they exist. Until then it uses a throwaway
 # key, so each test build has to be uninstalled before the next one is installed.
 
 on:
   push:
-    branches: [hue]
+    branches: [hue, 'hue-*']
   workflow_dispatch:
 
 concurrency:

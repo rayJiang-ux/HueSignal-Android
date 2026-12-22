@@ -86,7 +86,7 @@
     <color name="conversation_item_recv_icon_color">@color/core_grey_25</color>
     <color name="conversation_item_quote_text_color">@color/core_grey_05</color>
     <color name="conversation_item_recv_bubble_color_normal">@color/signal_colorSurfaceVariant</color>
-    <color name="conversation_item_recv_bubble_color_wallpaper">#242424</color>
+    <color name="conversation_item_recv_bubble_color_wallpaper">#33FFFFFF</color>
     <color name="conversation_item_outgoing_audio_foreground_tint">@color/signal_colorNeutralInverse</color>
     <color name="conversation_item_incoming_audio_foreground_tint_normal">@color/signal_colorOnSurface</color>
     <color name="conversation_item_incoming_audio_foreground_tint_wallpaper">@color/signal_colorNeutralInverse</color>
@@ -102,7 +102,7 @@
     <color name="conversation_item_sent_view_once_opened">@color/transparent_white_80</color>
     <color name="conversation_typing_indicator_foreground_tint_normal">@color/signal_colorOnSurfaceVariant</color>
     <color name="conversation_typing_indicator_foreground_tint_wallpaper">@color/signal_colorNeutralVariantInverse</color>
-    <color name="conversation_navigation_wallpaper">#80000000</color>
+    <color name="conversation_navigation_wallpaper">#00000000</color>
 
     <color name="wallpaper_bubble_color">#F51A1A1A</color>
 
@@ -149,8 +149,8 @@
     <color name="wallpaper_preview_background">@color/transparent_black_60</color>
     <color name="wallpaper_compose_background">@color/signal_colorTransparentInverse4</color>
     <color name="conversation_send_button_tint">@color/signal_colorNeutralInverse</color>
-    <color name="conversation_outgoing_body_color">@color/signal_colorNeutralInverse</color>
-    <color name="conversation_outgoing_footer_color">@color/signal_colorNeutralVariantInverse</color>
+    <color name="conversation_outgoing_body_color">#000000</color>
+    <color name="conversation_outgoing_footer_color">#99000000</color>
 
     <color name="payment_info_card_overflow_tint">@color/core_grey_55</color>
     <color name="payment_currency_code_foreground_color">@color/core_grey_55</color>
@@ -158,17 +158,17 @@
     <color name="settings_ripple_color">@color/transparent_white_10</color>
 
     <color name="quote_view_background_incoming_wallpaper">@color/signal_colorTransparent2</color>
-    <color name="quote_view_bar_incoming_wallpaper">@color/signal_colorNeutralInverse</color>
+    <color name="quote_view_bar_incoming_wallpaper">@android:color/transparent</color>
     <color name="quote_view_foreground_incoming_wallpaper">@color/signal_colorOnSurface</color>
-    <color name="quote_view_background_outgoing_wallpaper">@color/transparent_black_40</color>
-    <color name="quote_view_bar_outgoing_wallpaper">@color/signal_colorOnCustom</color>
-    <color name="quote_view_foreground_outgoing_wallpaper">@color/signal_colorNeutralInverse</color>
+    <color name="quote_view_background_outgoing_wallpaper">#26000000</color>
+    <color name="quote_view_bar_outgoing_wallpaper">@android:color/transparent</color>
+    <color name="quote_view_foreground_outgoing_wallpaper">#000000</color>
     <color name="quote_view_background_incoming_normal">@color/signal_colorTransparent3</color>
-    <color name="quote_view_bar_incoming_normal">@color/signal_colorOnCustom</color>
+    <color name="quote_view_bar_incoming_normal">@android:color/transparent</color>
     <color name="quote_view_foreground_incoming_normal">@color/signal_colorOnSurface</color>
-    <color name="quote_view_background_outgoing_normal">@color/transparent_black_40</color>
-    <color name="quote_view_bar_outgoing_normal">@color/signal_colorOnCustom</color>
-    <color name="quote_view_foreground_outgoing_normal">@color/signal_colorNeutralInverse</color>
+    <color name="quote_view_background_outgoing_normal">#26000000</color>
+    <color name="quote_view_bar_outgoing_normal">@android:color/transparent</color>
+    <color name="quote_view_foreground_outgoing_normal">#000000</color>
     <color name="quote_view_label_background_incoming_normal">@color/transparent_white_20</color>
     <color name="quote_view_label_background_incoming_wallpaper">@color/transparent_white_20</color>
     <color name="quote_view_label_background_outgoing_normal">@color/transparent_white_20</color>

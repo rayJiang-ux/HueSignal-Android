@@ -127,6 +127,8 @@ public abstract class ConversationListDataSource implements PagedDataSource<Long
       } else {
         return Collections.singletonList(new Conversation(ConversationReader.buildThreadRecordForType(Conversation.Type.EMPTY, 0, false)));
       }
+    } else if (start == 0 && this instanceof UnarchivedConversationListDataSource) {
+      return HueBlocks.promote(conversations);
     } else {
       return conversations;
     }

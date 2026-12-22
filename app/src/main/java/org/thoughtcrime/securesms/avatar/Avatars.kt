@@ -16,18 +16,18 @@ object Avatars {
    * Enum class mirroring AvatarColors codes but utilizing foreground colors for text or icon tinting.
    */
   enum class ForegroundColor(private val code: String, @ColorInt val colorInt: Int) {
-    A100("A100", 0xFF3838F5.toInt()),
-    A110("A110", 0xFF1251D3.toInt()),
-    A120("A120", 0xFF086DA0.toInt()),
-    A130("A130", 0xFF067906.toInt()),
-    A140("A140", 0xFF661AFF.toInt()),
-    A150("A150", 0xFF9F00F0.toInt()),
-    A160("A160", 0xFFB8057C.toInt()),
-    A170("A170", 0xFFBE0404.toInt()),
-    A180("A180", 0xFF836B01.toInt()),
-    A190("A190", 0xFF7D6F40.toInt()),
-    A200("A200", 0xFF4F4F6D.toInt()),
-    A210("A210", 0xFF5C5C5C.toInt());
+    A100("A100", 0xFF000000.toInt()),
+    A110("A110", 0xFFFFFFFF.toInt()),
+    A120("A120", 0xFF000000.toInt()),
+    A130("A130", 0xFFFFFFFF.toInt()),
+    A140("A140", 0xFFFFFFFF.toInt()),
+    A150("A150", 0xFF000000.toInt()),
+    A160("A160", 0xFF000000.toInt()),
+    A170("A170", 0xFF000000.toInt()),
+    A180("A180", 0xFF000000.toInt()),
+    A190("A190", 0xFF000000.toInt()),
+    A200("A200", 0xFF000000.toInt()),
+    A210("A210", 0xFF000000.toInt());
 
     fun deserialize(code: String): ForegroundColor {
       return entries.find { it.code == code } ?: throw IllegalArgumentException()

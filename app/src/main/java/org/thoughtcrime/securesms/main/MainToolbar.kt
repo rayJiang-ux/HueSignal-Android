@@ -66,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.signal.core.ui.compose.DayNightPreviews
@@ -199,7 +200,8 @@ data class MainToolbarState(
 @Composable
 fun MainToolbar(
   state: MainToolbarState,
-  callback: MainToolbarCallback
+  callback: MainToolbarCallback,
+  actionButtonsCallback: MainFloatingActionButtonsCallback? = null
 ) {
   Crossfade(
     targetState = state.mode.crossFadeKey
@@ -214,6 +216,7 @@ fun MainToolbar(
           PrimaryToolbar(
             state = state,
             callback = callback,
+            actionButtonsCallback = actionButtonsCallback,
             enabled = state.mode != MainToolbarMode.SEARCH
           ) {
             revealOffset = Offset(if (toolbarWidthPx > 0) it / toolbarWidthPx else 0f, 0.5f)
@@ -385,6 +388,7 @@ private fun ArchiveToolbar(
 private fun PrimaryToolbar(
   state: MainToolbarState,
   callback: MainToolbarCallback,
+  actionButtonsCallback: MainFloatingActionButtonsCallback?,
   enabled: Boolean = true,
   onSearchButtonPositioned: (Float) -> Unit
 ) {
@@ -392,55 +396,13 @@ private fun PrimaryToolbar(
     colors = TopAppBarDefaults.topAppBarColors(
       containerColor = state.barColor ?: MaterialTheme.colorScheme.surface
     ),
-    navigationIcon = {
-      val contentDescription = stringResource(R.string.conversation_list_settings_shortcut)
-      Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-          .padding(start = 20.dp, end = 16.dp)
-          .size(48.dp)
-      ) {
-        AvatarImage(
-          recipient = state.self,
-          modifier = Modifier
-            .clip(CircleShape)
-            .size(28.dp),
-          contentDescription = contentDescription
-        )
-
-        val interactionSource = remember { MutableInteractionSource() }
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .clickable(
-              enabled = enabled,
-              onClick = callback::onSettingsClick,
-              interactionSource = interactionSource,
-              indication = ripple(radius = 14.dp)
-            )
-            .semantics {
-              this.contentDescription = contentDescription
-            }
-        )
-
-        val badge by rememberRecipientField(state.self) { featuredBadge }
-
-        BadgeImageSmall(
-          badge = badge,
-          modifier = Modifier
-            .padding(start = 14.dp, top = 16.dp)
-            .size(16.dp)
-        )
-
-        HeadsUpIndicator(
-          state = state,
-          modifier = Modifier.padding(start = 20.dp, bottom = 20.dp)
-        )
-      }
-    },
     title = {
       Text(
-        text = stringResource(R.string.app_name)
+        text = stringResource(state.destination.label),
+        style = MaterialTheme.typography.headlineMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 2.dp)
       )
     },
     actions = {
@@ -470,6 +432,10 @@ private fun PrimaryToolbar(
         )
       }
 
+      if (actionButtonsCallback != null) {
+        HueNewItemAction(state.destination, actionButtonsCallback)
+      }
+
       val controller = remember { DropdownMenus.MenuController() }
       val dismiss = remember(controller) { { controller.hide() } }
 
@@ -489,8 +455,92 @@ private fun PrimaryToolbar(
           MainListRoute.Stories -> StoryDropDownItems(callback, dismiss)
         }
       }
+
+      ProfileAction(state, callback, enabled)
     }
   )
+}
+
+/**
+ * Hue: the tab's main action, in the toolbar instead of on a floating button.
+ */
+@Composable
+private fun HueNewItemAction(
+  destination: MainListRoute,
+  callback: MainFloatingActionButtonsCallback
+) {
+  val (icon, contentDescriptionId) = when (destination) {
+    MainListRoute.Archive, MainListRoute.Chats -> CoreUiR.drawable.symbol_edit_24 to R.string.conversation_list_fragment__fab_content_description
+    MainListRoute.Calls -> R.drawable.symbol_phone_plus_24 to R.string.CallLogFragment__start_a_new_call
+    MainListRoute.Stories -> CoreUiR.drawable.symbol_camera_24 to R.string.conversation_list_fragment__open_camera_description
+  }
+
+  IconButtons.IconButton(
+    onClick = {
+      when (destination) {
+        MainListRoute.Archive, MainListRoute.Chats -> callback.onNewChatClick()
+        MainListRoute.Calls -> callback.onNewCallClick()
+        MainListRoute.Stories -> callback.onCameraClick(destination)
+      }
+    }
+  ) {
+    Icon(
+      imageVector = ImageVector.vectorResource(icon),
+      contentDescription = stringResource(contentDescriptionId)
+    )
+  }
+}
+
+@Composable
+private fun ProfileAction(
+  state: MainToolbarState,
+  callback: MainToolbarCallback,
+  enabled: Boolean
+) {
+  val contentDescription = stringResource(R.string.conversation_list_settings_shortcut)
+  Box(
+    contentAlignment = Alignment.Center,
+    modifier = Modifier
+      .padding(end = 8.dp)
+      .size(48.dp)
+  ) {
+    AvatarImage(
+      recipient = state.self,
+      modifier = Modifier
+        .clip(CircleShape)
+        .size(34.dp),
+      contentDescription = contentDescription
+    )
+
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+      modifier = Modifier
+        .fillMaxSize()
+        .clickable(
+          enabled = enabled,
+          onClick = callback::onSettingsClick,
+          interactionSource = interactionSource,
+          indication = ripple(radius = 17.dp)
+        )
+        .semantics {
+          this.contentDescription = contentDescription
+        }
+    )
+
+    val badge by rememberRecipientField(state.self) { featuredBadge }
+
+    BadgeImageSmall(
+      badge = badge,
+      modifier = Modifier
+        .padding(start = 14.dp, top = 16.dp)
+        .size(16.dp)
+    )
+
+    HeadsUpIndicator(
+      state = state,
+      modifier = Modifier.padding(start = 20.dp, bottom = 20.dp)
+    )
+  }
 }
 
 @Composable

@@ -33,7 +33,7 @@ import org.thoughtcrime.securesms.contacts.avatars.SystemContactPhoto
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColors.Id.Auto
-import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.database.RecipientTable.MissingRecipientException
 import org.thoughtcrime.securesms.database.RecipientTable.NotificationSetting
 import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingState
@@ -388,7 +388,8 @@ class Recipient(
       } else if (isReleaseNotes) {
         null
       } else {
-        SignalStore.wallpaper.getWallpaper()
+        // Hue: without a chosen wallpaper, the chat is filled with its own colour.
+        SignalStore.wallpaper.getWallpaper() ?: HueColors.wallpaper(AppDependencies.application, this)
       }
     }
 
@@ -397,7 +398,7 @@ class Recipient(
 
   /** A cheap way to check if wallpaper is set without doing any unnecessary proto parsing. */
   val hasWallpaper: Boolean
-    get() = wallpaperValue != null || SignalStore.wallpaper.hasWallpaperSet() || isReleaseNotes
+    get() = true // Hue: every chat has at least its own colour behind it.
 
   /** The color of the chat bubbles to use in a chat with this recipient. */
   val chatColors: ChatColors
@@ -447,7 +448,7 @@ class Recipient(
 
   /** The chat color to use when the "automatic" chat color setting is active, which derives a color from the wallpaper. */
   private val autoChatColor: ChatColors
-    get() = wallpaper?.autoChatColors ?: ChatColorsPalette.Bubbles.default.withId(Auto)
+    get() = HueColors.outgoingBubble(AppDependencies.application, this) // Hue: your bubbles are black, or the bright chat colour in dark mode.
 
   /** A fully resolved copy of this recipient, if needed. */
   private val resolved: Recipient
