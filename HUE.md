@@ -24,7 +24,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `HueColors.kt`: each chat's colour, from the colour picker or else its avatar colour. `Recipient.kt` uses it for the background and your bubbles. A picked wallpaper replaces the background, and a picked colour then goes on the bubbles
 - `conversation/colors/ui/`, `ChatWallpaperFragment.java`: the picker sets and previews the whole chat's colour
 - `ConversationTitleView.java`: the name, subtitle, verified mark and timer take black or white to suit the chat's colour
-- `HueBoxes.kt` and `hue_conversation_list_box.xml`: the six newest unread, unmuted chats become boxes in a six-column grid (`ConversationListFragment.java`). The database is untouched, only the first page is reordered
+- `HueBoxes.kt` and `hue_conversation_list_box.xml`: the pinned chats and the six newest unread, unmuted chats become boxes in a six-column grid (`ConversationListFragment.java`). The database is untouched, only the first page is reordered
 - `ConversationListItem.java`: fills a box, shows its photo or video, and makes it as tall as its message needs. Boxes can't be swiped to archive; the long-press menu still does it
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, and the tab's main action in the top bar
 - `AppSettingsScreen.kt`: the profile is a colour block
@@ -36,8 +36,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Every chat has its own colour, which fills the conversation background
 - Your bubbles are black and theirs are white; a reply shows its quote in a shaded block inside the bubble
 - In dark mode the background is a deep shade of the chat's colour and your bubbles are the bright one
-- Unread chats are colour boxes at the top of the list, newest first, and go back to being normal rows once read. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
-- Read and muted chats are normal rows, pinned ones first. So are unread chats past the sixth, with a coloured count
+- Pinned chats (up to Signal's limit of four) are colour boxes at the top of the list and keep their place. Unread chats are boxes below them, newest first, and go back to being normal rows once read. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
+- All other chats are normal rows, muted ones too. So are unread chats past the sixth, with a coloured count
 - The bottom menu is three floating boxes, and only the selected tab shows its label
 - New chat is a pencil in the top bar
 - Typeface: Bricolage Grotesque
