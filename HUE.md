@@ -21,6 +21,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `.github/workflows/hue.yml` builds the app
 - `HueColors.kt`: each chat's colour, from the colour picker or else its avatar colour. `Recipient.kt` uses it for the background and your bubbles. A picked wallpaper replaces the background, and a picked colour then goes on the bubbles
 - `conversation/colors/ui/`, `ChatWallpaperFragment.java`: the picker sets and previews the whole chat's colour
+- `ConversationTitleView.java`: the name, subtitle, verified mark and timer take black or white to suit the chat's colour
 - `HueBlocks.kt` and `hue_conversation_list_block.xml`: the two newest unread, unmuted chats become blocks. The database is untouched, only the first page is reordered
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu, and the tab's main action in the top bar
 - `AppSettingsScreen.kt`: the profile is a colour block
@@ -39,6 +40,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 ## Not done yet
 
+- In light mode the phone's own status bar icons stay dark, also over the dark green and purple chats
 - Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The blocks have to be rebuilt there when it becomes the default
 - The camera shortcut on the chat list is gone; the camera is still inside each chat
 - The alternate app icons in Appearance still use Signal's artwork. Replace or remove them before giving the app to anyone else

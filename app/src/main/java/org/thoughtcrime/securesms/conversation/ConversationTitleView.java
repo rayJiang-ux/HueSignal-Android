@@ -1,20 +1,24 @@
 package org.thoughtcrime.securesms.conversation;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 
+import androidx.core.widget.ImageViewCompat;
 import com.bumptech.glide.RequestManager;
 
 import org.signal.core.util.ContextUtil;
@@ -38,10 +42,12 @@ public class ConversationTitleView extends ConstraintLayout {
   private TextView        subtitle;
   private ImageView       verified;
   private View            subtitleContainer;
-  private View            verifiedSubtitle;
+  private TextView        verifiedSubtitle;
+  private boolean         isOfficial;
   private View            expirationBadgeContainer;
   private TextView        expirationBadgeTime;
   private boolean         isSelf;
+  private @ColorInt int   tint;
 
   public ConversationTitleView(Context context) {
     this(context, null);
@@ -64,6 +70,7 @@ public class ConversationTitleView extends ConstraintLayout {
     this.avatar                   = findViewById(R.id.contact_photo_image);
     this.expirationBadgeContainer = findViewById(R.id.expiration_badge_container);
     this.expirationBadgeTime      = findViewById(R.id.expiration_badge);
+    this.tint                     = ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface);
 
     ViewUtil.setTextViewGravityStart(this.title, getContext());
     ViewUtil.setTextViewGravityStart(this.subtitle, getContext());
@@ -91,6 +98,34 @@ public class ConversationTitleView extends ConstraintLayout {
     }
   }
 
+  /**
+   * Hue: colours everything on the title so that it reads against the chat's colour.
+   */
+  public void setTint(@ColorInt int tint) {
+    this.tint = tint;
+
+    title.setTextColor(tint);
+    subtitle.setTextColor(tint);
+    verifiedSubtitle.setTextColor(tint);
+    expirationBadgeTime.setTextColor(tint);
+    ImageViewCompat.setImageTintList(verified, ColorStateList.valueOf(tint));
+
+    if (expirationBadgeContainer instanceof ViewGroup) {
+      ViewGroup container = (ViewGroup) expirationBadgeContainer;
+      for (int i = 0; i < container.getChildCount(); i++) {
+        if (container.getChildAt(i) instanceof ImageView) {
+          ImageViewCompat.setImageTintList((ImageView) container.getChildAt(i), ColorStateList.valueOf(tint));
+        }
+      }
+    }
+
+    for (Drawable drawable : title.getCompoundDrawablesRelative()) {
+      if (drawable != null && !isOfficial) {
+        drawable.mutate().setTint(tint);
+      }
+    }
+  }
+
   public void showExpiring(@NonNull Recipient recipient) {
     isSelf = recipient.isSelf();
 
@@ -106,7 +141,8 @@ public class ConversationTitleView extends ConstraintLayout {
   }
 
   public void setTitle(@NonNull RequestManager requestManager, @Nullable Recipient recipient) {
-    isSelf = recipient != null && recipient.isSelf();
+    isSelf     = recipient != null && recipient.isSelf();
+    isOfficial = recipient != null && recipient.getShowVerified();
 
     this.subtitleContainer.setVisibility(View.VISIBLE);
 
@@ -129,11 +165,11 @@ public class ConversationTitleView extends ConstraintLayout {
     }
 
     if (startDrawable != null) {
-      startDrawable = DrawableUtil.tint(startDrawable, ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent_80));
+      startDrawable = DrawableUtil.tint(startDrawable, tint);
     }
 
     if (endDrawable != null) {
-      endDrawable = DrawableUtil.tint(endDrawable, ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent_80));
+      endDrawable = DrawableUtil.tint(endDrawable, tint);
     }
 
     if (recipient != null && recipient.getShowVerified()) {

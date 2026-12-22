@@ -2413,6 +2413,7 @@ class ConversationFragment :
     val toolbarTint = getToolbarTint(chatWallpaper, wallpaperEnabled)
 
     binding.toolbar.setTitleTextColor(toolbarTint)
+    binding.conversationTitleView.root.setTint(toolbarTint)
     binding.toolbar.setActionItemTint(toolbarTint)
     binding.toolbar.navigationIcon?.setTint(toolbarTint)
 
