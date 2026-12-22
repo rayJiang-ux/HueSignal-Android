@@ -432,7 +432,6 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import org.signal.appsettings.R as AppSettingsR
 import org.signal.core.ui.R as CoreUiR
 import org.signal.core.util.R as CoreUtilsR
-import org.thoughtcrime.securesms.wallpaper.SingleColorChatWallpaper
 
 /**
  * A single unified fragment for Conversations.
@@ -2449,8 +2448,9 @@ class ConversationFragment :
   /** Hue: the toolbar takes the chat's colour, so what sits on it has to read against that. */
   @ColorInt
   private fun getToolbarTint(wallpaper: ChatWallpaper?, wallpaperEnabled: Boolean): Int {
-    return if (wallpaper is SingleColorChatWallpaper) {
-      HueColors.onColor(wallpaper.color)
+    val topColor = HueColors.topColor(wallpaper)
+    return if (topColor != null) {
+      HueColors.onColor(topColor)
     } else {
       ContextCompat.getColor(
         requireContext(),

@@ -20,6 +20,7 @@ import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.Colorizer
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV2
 import org.thoughtcrime.securesms.conversation.colors.ColorizerView
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.Projection
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
@@ -124,6 +125,14 @@ class ChatColorPreviewView @JvmOverloads constructor(
     if (chatColors != null) {
       setChatColors(requireNotNull(chatColors))
     }
+  }
+
+  /**
+   * Hue: shows the chat as it will look with [colors] picked, which fill the background unless there is a [pickedWallpaper].
+   */
+  fun setHueColors(colors: ChatColors, pickedWallpaper: ChatWallpaper?) {
+    setWallpaper(pickedWallpaper ?: HueColors.wallpaper(context, colors))
+    setChatColors(HueColors.outgoingBubble(context, colors, overPickedWallpaper = pickedWallpaper != null))
   }
 
   fun setWallpaper(chatWallpaper: ChatWallpaper?) {

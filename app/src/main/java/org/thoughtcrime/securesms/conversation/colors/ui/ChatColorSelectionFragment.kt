@@ -45,10 +45,8 @@ class ChatColorSelectionFragment : Fragment(R.layout.chat_color_selection_fragme
     }
 
     viewModel.state.observe(viewLifecycleOwner) { state ->
-      preview.setWallpaper(state.wallpaper)
-
       if (state.chatColors != null) {
-        preview.setChatColors(state.chatColors)
+        preview.setHueColors(state.chatColors, pickedWallpaper = state.wallpaper)
       }
 
       adapter.submitList(state.chatColorModels)

@@ -21,7 +21,7 @@ class CustomChatColorCreatorRepository(private val context: Context) {
     SignalExecutors.BOUNDED.execute {
       if (recipientId != null) {
         val recipient = Recipient.resolved(recipientId)
-        consumer(recipient.wallpaper)
+        consumer(recipient.wallpaper.takeIf { recipient.hasPickedWallpaper })
       } else {
         consumer(SignalStore.wallpaper.wallpaper)
       }

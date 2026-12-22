@@ -19,7 +19,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Own application ID (`io.github.rayjiangux.messenger`), name and default icon
 - The welcome screen offers "Link your account" first on phones
 - `.github/workflows/hue.yml` builds the app
-- `HueColors.kt`: each chat's colour, from its avatar colour. `Recipient.kt` uses it for the background and your bubbles when nothing else was picked
+- `HueColors.kt`: each chat's colour, from the colour picker or else its avatar colour. `Recipient.kt` uses it for the background and your bubbles. A picked wallpaper replaces the background, and a picked colour then goes on the bubbles
+- `conversation/colors/ui/`, `ChatWallpaperFragment.java`: the picker sets and previews the whole chat's colour
 - `HueBlocks.kt` and `hue_conversation_list_block.xml`: the two newest unread, unmuted chats become blocks. The database is untouched, only the first page is reordered
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu, and the tab's main action in the top bar
 - `AppSettingsScreen.kt`: the profile is a colour block

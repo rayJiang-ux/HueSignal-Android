@@ -4,7 +4,7 @@ import android.content.Context
 import org.signal.core.models.recipients.RecipientId
 import org.signal.core.util.concurrent.SignalExecutors
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -16,6 +16,7 @@ sealed class ChatColorSelectionRepository(context: Context) {
 
   abstract fun getWallpaper(consumer: (ChatWallpaper?) -> Unit)
   abstract fun getChatColors(consumer: (ChatColors) -> Unit)
+  abstract fun getAutomaticColors(consumer: (ChatColors) -> Unit)
   abstract fun save(chatColors: ChatColors, onSaved: () -> Unit)
 
   fun duplicate(chatColors: ChatColors) {
@@ -44,17 +45,11 @@ sealed class ChatColorSelectionRepository(context: Context) {
     }
 
     override fun getChatColors(consumer: (ChatColors) -> Unit) {
-      if (SignalStore.chatColors.hasChatColors) {
-        consumer(requireNotNull(SignalStore.chatColors.chatColors))
-      } else {
-        getWallpaper { wallpaper ->
-          if (wallpaper != null) {
-            consumer(wallpaper.autoChatColors)
-          } else {
-            consumer(ChatColorsPalette.Bubbles.default.withId(ChatColors.Id.Auto))
-          }
-        }
-      }
+      consumer(HueColors.colorsOf(recipientId = null))
+    }
+
+    override fun getAutomaticColors(consumer: (ChatColors) -> Unit) {
+      consumer(HueColors.automaticSample())
     }
 
     override fun save(chatColors: ChatColors, onSaved: () -> Unit) {
@@ -71,14 +66,20 @@ sealed class ChatColorSelectionRepository(context: Context) {
     override fun getWallpaper(consumer: (ChatWallpaper?) -> Unit) {
       SignalExecutors.BOUNDED.execute {
         val recipient = Recipient.resolved(recipientId)
-        consumer(recipient.wallpaper)
+        consumer(recipient.wallpaper.takeIf { recipient.hasPickedWallpaper })
       }
     }
 
     override fun getChatColors(consumer: (ChatColors) -> Unit) {
       SignalExecutors.BOUNDED.execute {
         val recipient = Recipient.resolved(recipientId)
-        consumer(recipient.chatColors)
+        consumer(HueColors.colorsOf(recipient))
+      }
+    }
+
+    override fun getAutomaticColors(consumer: (ChatColors) -> Unit) {
+      SignalExecutors.BOUNDED.execute {
+        consumer(HueColors.automaticColors(Recipient.resolved(recipientId)))
       }
     }
 

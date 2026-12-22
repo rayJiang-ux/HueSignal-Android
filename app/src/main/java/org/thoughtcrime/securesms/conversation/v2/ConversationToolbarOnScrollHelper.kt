@@ -5,10 +5,10 @@ import androidx.annotation.ColorRes
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleOwner
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.util.Material3OnScrollHelper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.signal.core.ui.R as CoreUiR
-import org.thoughtcrime.securesms.wallpaper.SingleColorChatWallpaper
 
 /**
  * Scroll helper to manage the color state of the top bar and status bar.
@@ -45,7 +45,7 @@ class ConversationToolbarOnScrollHelper(
 
   /** Hue: over a solid colour, the toolbar is that colour too. */
   private fun solidWallpaperColor(): Int? {
-    return (wallpaperProvider() as? SingleColorChatWallpaper)?.color
+    return HueColors.topColor(wallpaperProvider())
   }
 
   @ColorRes

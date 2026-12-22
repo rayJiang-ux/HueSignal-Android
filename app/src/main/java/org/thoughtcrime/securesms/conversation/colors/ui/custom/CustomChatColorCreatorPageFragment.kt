@@ -41,6 +41,9 @@ import org.thoughtcrime.securesms.util.customizeOnDraw
 private const val MAX_SEEK_DIVISIONS = 1023
 private const val MAX_HUE = 360
 
+/** Hue: the colour is a background, so it is brighter than a bubble that has to carry white text. */
+private const val HUE_LIGHTNESS = 0.62f
+
 private const val PAGE_ARG = "page"
 private const val SINGLE_PAGE = 0
 private const val GRADIENT_PAGE = 1
@@ -177,11 +180,9 @@ class CustomChatColorCreatorPageFragment :
       saturationThumb.setColor(color)
       saturationProgressDrawable.colors = sliderState.getSaturationColors()
 
-      preview.setWallpaper(state.wallpaper)
-
       if (page == 0) {
         val chatColor = ChatColors.forColor(ChatColors.Id.NotSet, color)
-        preview.setChatColors(chatColor)
+        preview.setHueColors(chatColor, pickedWallpaper = state.wallpaper)
         save.setOnClickListener {
           viewModel.startSave(chatColor)
         }
@@ -196,7 +197,7 @@ class CustomChatColorCreatorPageFragment :
             floatArrayOf(0f, 1f)
           )
         )
-        preview.setChatColors(chatColor)
+        preview.setHueColors(chatColor, pickedWallpaper = state.wallpaper)
         gradientTool.setSelectedEdge(state.selectedEdge)
         gradientTool.setDegrees(state.degrees)
         gradientTool.setTopColor(topEdgeColor.getColor())
@@ -248,14 +249,14 @@ class CustomChatColorCreatorPageFragment :
       floatArrayOf(
         hue,
         saturationPosition.toUnit(MAX_SEEK_DIVISIONS),
-        calculateLightness(hue)
+        HUE_LIGHTNESS
       )
     )
   }
 
   private fun ColorSlidersState.getSaturationColors(): IntArray {
     val hue = huePosition.toHue(MAX_SEEK_DIVISIONS)
-    val level = calculateLightness(hue)
+    val level = HUE_LIGHTNESS
 
     return listOf(0f, 1f).map {
       ColorUtils.HSLToColor(

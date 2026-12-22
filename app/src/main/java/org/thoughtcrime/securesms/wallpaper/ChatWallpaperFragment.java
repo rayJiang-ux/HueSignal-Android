@@ -31,8 +31,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import org.signal.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AvatarImageView;
+import org.thoughtcrime.securesms.conversation.colors.ChatColors;
 import org.thoughtcrime.securesms.conversation.colors.ColorizerView;
 import org.signal.core.util.DisplayMetricsUtil;
+import org.thoughtcrime.securesms.conversation.colors.HueColors;
 import org.thoughtcrime.securesms.util.Projection;
 import org.signal.core.ui.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
@@ -108,8 +110,8 @@ public class ChatWallpaperFragment extends Fragment {
         wallpaper.get().loadInto(chatWallpaperPreview);
         ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.conversation_item_recv_bubble_color_wallpaper)));
       } else {
-        chatWallpaperPreview.setImageDrawable(null);
-        ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.signal_background_secondary)));
+        HueColors.wallpaper(requireContext(), HueColors.colorsOf(viewModel.getRecipientId())).loadInto(chatWallpaperPreview);
+        ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.conversation_item_recv_bubble_color_wallpaper)));
       }
     });
 
@@ -200,13 +202,21 @@ public class ChatWallpaperFragment extends Fragment {
       });
     }
 
-    viewModel.getCurrentChatColors().observe(getViewLifecycleOwner(), chatColors -> {
+    viewModel.getCurrentChatColors().observe(getViewLifecycleOwner(), unused -> {
+      ChatColors hueColors          = HueColors.colorsOf(viewModel.getRecipientId());
+      boolean    hasPickedWallpaper = viewModel.getCurrentWallpaper().getValue().isPresent();
+      ChatColors chatColors         = HueColors.outgoingBubble(requireContext(), hueColors, hasPickedWallpaper);
+
+      if (!hasPickedWallpaper) {
+        HueColors.wallpaper(requireContext(), hueColors).loadInto(chatWallpaperPreview);
+      }
+
       sentBubble.getDrawable().setColorFilter(chatColors.getChatBubbleColorFilter());
       colorizerView.setBackground(chatColors.getChatBubbleMask());
       Projection projection = Projection.relativeToViewWithCommonRoot(sentBubble, colorizerView, new Projection.Corners(ViewUtil.dpToPx(10)));
       colorizerView.setProjections(Collections.singletonList(projection));
 
-      Drawable colorCircle = chatColors.asCircle();
+      Drawable colorCircle = hueColors.asCircle();
       colorCircle.setBounds(0, 0, ViewUtil.dpToPx(16), ViewUtil.dpToPx(16));
       TextViewCompat.setCompoundDrawablesRelative(setChatColor, null, null, colorCircle, null);
 

@@ -60,7 +60,7 @@ public final class GradientChatWallpaper implements ChatWallpaper, Parcelable {
   private final float[] positions;
   private final float dimLevelInDarkTheme;
 
-  GradientChatWallpaper(float degrees, int[] colors, float[] positions, float dimLevelInDarkTheme) {
+  public GradientChatWallpaper(float degrees, int[] colors, float[] positions, float dimLevelInDarkTheme) {
     this.degrees             = degrees;
     this.colors              = colors;
     this.positions           = positions;

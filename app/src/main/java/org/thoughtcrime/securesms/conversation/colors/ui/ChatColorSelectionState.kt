@@ -1,13 +1,14 @@
 package org.thoughtcrime.securesms.conversation.colors.ui
 
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 
 data class ChatColorSelectionState(
   val wallpaper: ChatWallpaper? = null,
   val chatColors: ChatColors? = null,
+  val automaticColors: ChatColors = HueColors.automaticSample(),
   private val chatColorOptions: List<ChatColors> = listOf()
 ) {
 
@@ -22,19 +23,11 @@ data class ChatColorSelectionState(
       )
     }.toList()
 
-    val defaultModel: ChatColorMappingModel = if (wallpaper != null) {
-      ChatColorMappingModel(
-        wallpaper.autoChatColors,
-        chatColors?.id == ChatColors.Id.Auto,
-        true
-      )
-    } else {
-      ChatColorMappingModel(
-        ChatColorsPalette.Bubbles.default.withId(ChatColors.Id.Auto),
-        chatColors?.id == ChatColors.Id.Auto,
-        true
-      )
-    }
+    val defaultModel = ChatColorMappingModel(
+      automaticColors,
+      chatColors?.id == ChatColors.Id.Auto,
+      true
+    )
 
     chatColorModels = MappingModelList().apply {
       add(defaultModel)

@@ -10,6 +10,7 @@ import org.signal.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TooltipPopup
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
@@ -66,6 +67,7 @@ class ChatColorSelectionAdapter(
       itemView.isSelected = model.isSelected
 
       auto.visibility = if (model.isAuto) View.VISIBLE else View.GONE
+      auto.setTextColor(HueColors.onColor(model.chatColors.asSingleColor()))
       edit.visibility = if (model.isCustom && model.isSelected) View.VISIBLE else View.GONE
 
       preview.setOnClickListener {

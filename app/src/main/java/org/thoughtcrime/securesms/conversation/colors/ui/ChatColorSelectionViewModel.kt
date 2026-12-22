@@ -30,6 +30,10 @@ class ChatColorSelectionViewModel(private val repository: ChatColorSelectionRepo
     repository.getChatColors { chatColors ->
       store.update { it.copy(chatColors = chatColors) }
     }
+
+    repository.getAutomaticColors { automaticColors ->
+      store.update { it.copy(automaticColors = automaticColors) }
+    }
   }
 
   fun save(chatColors: ChatColors) {

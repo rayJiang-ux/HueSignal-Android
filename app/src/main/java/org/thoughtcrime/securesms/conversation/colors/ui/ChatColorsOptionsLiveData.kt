@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import org.signal.core.util.concurrent.SignalExecutors
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.database.ChatColorsTable
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.SignalDatabase
@@ -28,6 +29,7 @@ class ChatColorsOptionsLiveData : LiveData<List<ChatColors>>() {
   private fun refreshChatColors() {
     executor.execute {
       val options = mutableListOf<ChatColors>().apply {
+        addAll(HueColors.pickerOptions)
         addAll(ChatColorsPalette.Bubbles.all)
         addAll(chatColorsTable.getSavedChatColors())
       }

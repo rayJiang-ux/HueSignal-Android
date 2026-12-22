@@ -29,7 +29,8 @@ final class ChatWallpaperRepository {
   @MainThread
   static @Nullable ChatWallpaper getCurrentWallpaper(@Nullable RecipientId recipientId) {
     if (recipientId != null) {
-      return Recipient.live(recipientId).get().getWallpaper();
+      Recipient recipient = Recipient.live(recipientId).get();
+      return recipient.getHasPickedWallpaper() ? recipient.getWallpaper() : null;
     } else {
       return SignalStore.wallpaper().getWallpaper();
     }

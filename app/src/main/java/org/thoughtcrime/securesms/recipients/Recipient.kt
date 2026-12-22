@@ -389,7 +389,7 @@ class Recipient(
         null
       } else {
         // Hue: without a chosen wallpaper, the chat is filled with its own colour.
-        SignalStore.wallpaper.getWallpaper() ?: HueColors.wallpaper(AppDependencies.application, this)
+        SignalStore.wallpaper.getWallpaper() ?: HueColors.wallpaper(AppDependencies.application, HueColors.colorsOf(this))
       }
     }
 
@@ -400,22 +400,17 @@ class Recipient(
   val hasWallpaper: Boolean
     get() = true // Hue: every chat has at least its own colour behind it.
 
+  /** Hue: whether the user has picked a wallpaper for this chat or for all chats, rather than leaving it filled with the chat's colour. */
+  val hasPickedWallpaper: Boolean
+    get() = wallpaperValue != null || SignalStore.wallpaper.hasWallpaperSet()
+
+  /** Hue: the colour the user has picked for this chat, or for all chats. Null if the chat's own colour applies. */
+  val pickedChatColors: ChatColors?
+    get() = (chatColorsValue ?: SignalStore.chatColors.chatColors)?.takeUnless { it.id is Auto }
+
   /** The color of the chat bubbles to use in a chat with this recipient. */
   val chatColors: ChatColors
-    get() {
-      return if (chatColorsValue != null && chatColorsValue.id !is Auto) {
-        chatColorsValue
-      } else if (chatColorsValue != null) {
-        autoChatColor
-      } else {
-        val global = SignalStore.chatColors.chatColors
-        if (global != null && global.id !is Auto) {
-          global
-        } else {
-          autoChatColor
-        }
-      }
-    }
+    get() = HueColors.outgoingBubble(AppDependencies.application, HueColors.colorsOf(this), overPickedWallpaper = hasPickedWallpaper)
 
   /**
    * The badge to feature on a recipient's avatar, if any.
@@ -445,10 +440,6 @@ class Recipient(
     get() {
       return (isSelf || isProfileSharing || isSystemContact || hasGroupsInCommon) && isRegistered
     }
-
-  /** The chat color to use when the "automatic" chat color setting is active, which derives a color from the wallpaper. */
-  private val autoChatColor: ChatColors
-    get() = HueColors.outgoingBubble(AppDependencies.application, this) // Hue: your bubbles are black, or the bright chat colour in dark mode.
 
   /** A fully resolved copy of this recipient, if needed. */
   private val resolved: Recipient
