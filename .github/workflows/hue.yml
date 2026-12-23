@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: hue-${{ github.ref }}
+  group: hue-app-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
