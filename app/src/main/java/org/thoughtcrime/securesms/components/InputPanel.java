@@ -494,7 +494,8 @@ public class InputPanel extends ConstraintLayout
       textHintColor = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurfaceVariant);
 
       setBackground(null);
-      composeContainer.setBackground(Objects.requireNonNull(ContextCompat.getDrawable(getContext(), R.drawable.compose_background_wallpaper)));
+      // Hue: compose_background_wallpaper is translucent, and a tint would be too
+      composeContainer.setBackground(Objects.requireNonNull(ContextCompat.getDrawable(getContext(), hueBoxColor != null ? R.drawable.hue_box_tintable : R.drawable.compose_background_wallpaper)));
       if (hueBoxColor != null) {
         composeContainer.getBackground().mutate().setTint(hueBoxColor);
       }

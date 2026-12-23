@@ -533,7 +533,7 @@ open class EmojiTextView @JvmOverloads constructor(
       layout.getLineWidth(line) + if (!notch.atStart && line < notch.lineEnds.size) notch.width else 0
     }
 
-    val desiredWidth = ceil(longestLine).toInt() + 1 + compoundPaddingLeft + compoundPaddingRight
+    val desiredWidth = ceil(longestLine).toInt() + 3 + compoundPaddingLeft + compoundPaddingRight
     val width = if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) desiredWidth else minOf(desiredWidth, MeasureSpec.getSize(widthSpec))
     if (measuredWidth != width) {
       super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
@@ -591,7 +591,8 @@ open class EmojiTextView @JvmOverloads constructor(
   private fun shrinkToLongestLine(widthSpec: Int, heightMeasureSpec: Int) {
     val layout = layout ?: return
     val longestLine = (0 until layout.lineCount).maxOfOrNull { layout.getLineWidth(it) } ?: 0f
-    val desiredWidth = longestLine.toInt() + paddingLeft + paddingRight
+    // Hue: rounded up with some room to spare, as in applyLetterSpacingWidthFix. Even slightly too narrow, the text breaks again.
+    val desiredWidth = ceil(longestLine).toInt() + 3 + paddingLeft + paddingRight
 
     if (measuredWidth > desiredWidth) {
       super.onMeasure(MeasureSpec.makeMeasureSpec(desiredWidth, MeasureSpec.AT_MOST), heightMeasureSpec)
@@ -625,7 +626,8 @@ open class EmojiTextView @JvmOverloads constructor(
    * https://issuetracker.google.com/issues/173574230
    */
   private fun applyLetterSpacingWidthFix(widthMeasureSpec: Int): Int {
-    if (Build.VERSION.SDK_INT < 30 || letterSpacing <= 0 || MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.AT_MOST) {
+    // Hue: messages have negative letter spacing, which needs this too. Around a notch, fitToNotch sets the width.
+    if (Build.VERSION.SDK_INT < 30 || letterSpacing == 0f || notch != null || MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.AT_MOST) {
       return widthMeasureSpec
     }
 
@@ -634,7 +636,7 @@ open class EmojiTextView @JvmOverloads constructor(
     val desiredWidth = textWidth.toInt() + paddingLeft + paddingRight
 
     return if (desiredWidth < MeasureSpec.getSize(widthMeasureSpec)) {
-      MeasureSpec.makeMeasureSpec(desiredWidth + 3, MeasureSpec.EXACTLY)
+      MeasureSpec.makeMeasureSpec(minOf(desiredWidth + 3, MeasureSpec.getSize(widthMeasureSpec)), MeasureSpec.EXACTLY)
     } else {
       widthMeasureSpec
     }

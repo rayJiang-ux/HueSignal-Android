@@ -36,6 +36,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
 - `strings.xml`: the message field says "Squiggle message". Translations still say Signal
 - `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as boxes. In a text message they sit in a notch: `arrangeReactions` in `V2ConversationItemTextOnlyViewHolder.kt` decides, `HueBoxNotch.kt` cuts the box and `EmojiTextView.wrapAroundNotch` keeps the text out of it. All other messages reserve room beside them in `setHueReactionMargins`
+- `EmojiTextView.kt`: text that shrinks to its longest line keeps 3px to spare (`applyLetterSpacingWidthFix`, `shrinkToLongestLine`, `fitToNotch`), also with negative letter spacing. Any narrower and short messages break onto an extra line
 - `core/ui` `text_styles.xml`, `SpanUtil.java` and `fontFamily` in the layouts: the typeface everywhere the phone's own used to show, such as names, dates and bold parts of a line
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
