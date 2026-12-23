@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hue: like circle_tintable, for a box beside the message field. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="@dimen/message_corner_radius" />
+    <solid android:color="@color/white" />
+</shape>

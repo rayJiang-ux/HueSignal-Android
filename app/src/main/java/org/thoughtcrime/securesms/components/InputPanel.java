@@ -22,6 +22,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.DimenRes;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
@@ -125,6 +126,7 @@ public class InputPanel extends ConstraintLayout
   private @Nullable Listener listener;
   private           boolean  emojiVisible;
   private           boolean  wallpaperEnabled;
+  @Nullable private Integer  hueBoxColor;
   private           int      reservedTopSpace;
 
   private boolean hideForMessageRequestState;
@@ -476,6 +478,11 @@ public class InputPanel extends ConstraintLayout
     return mediaKeyboard;
   }
 
+  /** Hue: the message field is a box in the chat's colour. Takes effect with the next {@link #setWallpaperEnabled}. */
+  public void setHueBoxColor(@Nullable @ColorInt Integer color) {
+    hueBoxColor = color;
+  }
+
   public void setWallpaperEnabled(boolean enabled) {
     final int iconTint;
     final int textColor;
@@ -488,6 +495,9 @@ public class InputPanel extends ConstraintLayout
 
       setBackground(null);
       composeContainer.setBackground(Objects.requireNonNull(ContextCompat.getDrawable(getContext(), R.drawable.compose_background_wallpaper)));
+      if (hueBoxColor != null) {
+        composeContainer.getBackground().mutate().setTint(hueBoxColor);
+      }
       quickAudioToggle.setColorFilter(iconTint);
       quickCameraToggle.setColorFilter(iconTint);
     } else {

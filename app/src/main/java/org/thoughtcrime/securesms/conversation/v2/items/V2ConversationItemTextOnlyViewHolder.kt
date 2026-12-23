@@ -24,6 +24,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.marginEnd
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.RecyclerView
@@ -83,6 +84,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     /** Hue: the newest message is large and bold if it is someone else's and no longer than this. */
     private const val LARGE_BODY_MAX_LENGTH = 60
     private const val LARGE_BODY_SCALE = 1.6f
+    private const val LARGE_FOOTER_COLOR = 0xFF5D5966.toInt()
 
     private val footerCorners = Projection.Corners(18f.dp)
     private val transparentChatColors = ChatColors.forColor(ChatColors.Id.NotSet, Color.TRANSPARENT)
@@ -116,6 +118,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
   private var reactionMeasureListener: ReactionMeasureListener = ReactionMeasureListener()
   private var formattedDate: FormattedDate? = null
+  private var isLarge = false
   private val bodyTypeface: Typeface? = binding.body.typeface
 
   private val bodyBubbleDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
@@ -262,6 +265,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       adapterPosition = bindingAdapterPosition
     )
 
+    isLarge = isLargeMessage()
+
     if (ConversationAdapterBridge.PAYLOAD_TIMESTAMP in payload) {
       if (conversationMessage.computedProperties.formattedDate != formattedDate) {
         presentDate()
@@ -304,7 +309,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     if (binding.body.isJumbomoji) {
       bodyBubbleDrawable.setLocalChatColors(transparentChatColors)
     } else if (binding.isIncoming) {
-      bodyBubbleDrawable.setLocalChatColors(ChatColors.forColor(ChatColors.Id.NotSet, themeDelegate.getBodyBubbleColor(conversationMessage)))
+      bodyBubbleDrawable.setLocalChatColors(ChatColors.forColor(ChatColors.Id.NotSet, if (isWhiteBox()) Color.WHITE else themeDelegate.getBodyBubbleColor(conversationMessage)))
     } else {
       bodyBubbleDrawable.clearLocalChatColors()
     }
@@ -421,8 +426,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   }
 
   private fun presentBody() {
-    binding.body.setTextColor(themeDelegate.getBodyTextColor(conversationMessage))
-    binding.body.setLinkTextColor(themeDelegate.getBodyTextColor(conversationMessage))
+    binding.body.setTextColor(bodyColor())
+    binding.body.setLinkTextColor(bodyColor())
 
     val record = conversationMessage.messageRecord
     var styledText: Spannable = conversationMessage.getDisplayBody(context)
@@ -448,23 +453,53 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     val bodyText = StringUtil.trim(styledText)
 
-    presentBodySize(bodyText.length)
+    presentBodySize()
     binding.body.visible = bodyText.isNotEmpty()
     binding.body.text = bodyText
   }
 
-  /** Hue: has to come before the text is set, because emoji are scaled from the size at that time. */
-  private fun presentBodySize(length: Int) {
-    val isLarge = binding.isIncoming &&
+  /** Hue: the newest message is large, if it is someone else's and short. In dark mode it is also a white box. */
+  private fun isLargeMessage(): Boolean {
+    val record = conversationMessage.messageRecord
+    return binding.isIncoming &&
       bindingAdapterPosition == 0 &&
       conversationContext.displayMode is ConversationItemDisplayMode.Standard &&
-      length in 1..LARGE_BODY_MAX_LENGTH &&
-      !conversationMessage.messageRecord.isRemoteDelete &&
-      !conversationMessage.messageRecord.hasNoBubble(context)
+      !conversationMessage.threadRecipient.isReleaseNotes &&
+      !record.isRemoteDelete &&
+      !record.hasNoBubble(context) &&
+      !record.hasExtraText() &&
+      StringUtil.trim(conversationMessage.getDisplayBody(context)).length in 1..LARGE_BODY_MAX_LENGTH
+  }
 
+  private fun isWhiteBox(): Boolean = isLarge && conversationContext.hasWallpaper() && ThemeUtil.isDarkTheme(context)
+
+  private fun bodyColor(): Int = if (isWhiteBox()) Color.BLACK else themeDelegate.getBodyTextColor(conversationMessage)
+
+  private fun footerColor(): Int = if (isWhiteBox()) LARGE_FOOTER_COLOR else themeDelegate.getFooterForegroundColor(conversationMessage)
+
+  /** Hue: has to come before the text is set, because emoji are scaled from the size at that time. */
+  private fun presentBodySize() {
     val size = SignalStore.settings.messageFontSize.toFloat()
     binding.body.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isLarge) size * LARGE_BODY_SCALE else size)
     binding.body.typeface = if (isLarge) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface
+    binding.body.letterSpacing = if (isLarge) -0.03f else -0.01f
+
+    if (binding.isIncoming) {
+      val tint = if (ThemeUtil.isDarkTheme(context) && !isWhiteBox()) CoreUiR.color.core_grey_60 else CoreUiR.color.core_grey_20
+      binding.body.setMentionBackgroundTint(ContextCompat.getColor(context, tint))
+    }
+
+    (binding.bodyWrapper as? ShrinkWrapLinearLayout)?.boxWidth = when {
+      conversationMessage.messageRecord.hasNoBubble(context) -> ShrinkWrapLinearLayout.BoxWidth.CONTENT
+      isLarge -> ShrinkWrapLinearLayout.BoxWidth.FULL
+      else -> ShrinkWrapLinearLayout.BoxWidth.STEPS
+    }
+    if (binding.isIncoming) {
+      val endMargin = if (isLarge) 16.dp else 48.dp
+      if (binding.bodyWrapper.marginEnd != endMargin) {
+        binding.bodyWrapper.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = endMargin }
+      }
+    }
   }
 
   private fun linkifyMessageBody(messageBody: Spannable) {
@@ -472,8 +507,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     if (conversationMessage.hasStyleLinks()) {
       val isReleaseNotes = conversationMessage.threadRecipient.isReleaseNotes
-      val linkColor = if (isReleaseNotes) {
-        themeDelegate.getBodyTextColor(conversationMessage)
+      val linkColor = if (isReleaseNotes || isWhiteBox()) {
+        bodyColor()
       } else {
         ContextCompat.getColor(getContext(), CoreUiR.color.signal_accent_primary)
       }
@@ -551,7 +586,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     val timer = binding.footerExpiry
     val record = conversationMessage.messageRecord
     if (record.expiresIn > 0) {
-      timer.setColorFilter(themeDelegate.getFooterForegroundColor(conversationMessage), PorterDuff.Mode.SRC_IN)
+      timer.setColorFilter(footerColor(), PorterDuff.Mode.SRC_IN)
 
       timer.visible = true
       timer.setPercentComplete(0f)
@@ -574,13 +609,13 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
   private fun presentFooterPinned() {
     val pinned = binding.footerPinned
-    pinned.setColorFilter(themeDelegate.getFooterForegroundColor(conversationMessage), PorterDuff.Mode.SRC_IN)
+    pinned.setColorFilter(footerColor(), PorterDuff.Mode.SRC_IN)
     pinned.visible = conversationMessage.messageRecord.pinnedUntil > 0
   }
 
   private fun presentFooterStarred() {
     val starred = binding.footerStarred
-    starred.setColorFilter(themeDelegate.getFooterForegroundColor(conversationMessage), PorterDuff.Mode.SRC_IN)
+    starred.setColorFilter(footerColor(), PorterDuff.Mode.SRC_IN)
     starred.visible = conversationMessage.messageRecord.isStarred
   }
 
@@ -662,7 +697,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     }
 
     val sender = conversationMessage.messageRecord.fromRecipient
-    val tintColor = conversationContext.getColorizer().getIncomingGroupSenderColor(context, sender)
+    val tintColor = bodyColor() // Hue: the photo tells people apart, the name just has to read well
 
     nameWithLabelView.apply {
       bind(sender.getDisplayName(context), tintColor, conversationMessage.memberLabel)
@@ -765,7 +800,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     binding.footerDate.setOnClickListener(null)
     binding.footerDate.visible = true
-    binding.footerDate.setTextColor(themeDelegate.getFooterForegroundColor(conversationMessage))
+    binding.footerDate.setTextColor(footerColor())
 
     val record = conversationMessage.messageRecord
     binding.footerDate.maxLines = if (record.isFailed) Int.MAX_VALUE else 1
@@ -830,7 +865,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     val record = conversationMessage.messageRecord
     val newMessageId = record.buildMessageId()
 
-    deliveryStatus.setTint(themeDelegate.getFooterForegroundColor(conversationMessage))
+    deliveryStatus.setTint(footerColor())
 
     if (messageId == newMessageId && deliveryStatus.isPending && !record.isPending) {
       if (record.toRecipient.isGroup) {

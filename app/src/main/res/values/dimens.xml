@@ -31,26 +31,32 @@
 
     <!-- Hue: the boxes a message is divided into. hue_play_control_size is the size of audio_view_circle.xml -->
     <dimen name="hue_message_box_gap">4dp</dimen>
-    <dimen name="hue_play_box_inset">7dp</dimen>
+    <dimen name="hue_photo_beside_text_width">148dp</dimen>
+    <dimen name="hue_photo_beside_text_max_height">220dp</dimen>
+    <dimen name="hue_text_beside_photo_min_width">90dp</dimen>
+    <!-- The margins around the text, and the time below it -->
+    <dimen name="hue_text_beside_photo_extra_height">56dp</dimen>
+    <dimen name="hue_photo_header_padding">8dp</dimen>
+    <dimen name="hue_play_box_inset">5dp</dimen>
     <dimen name="hue_play_control_size">48dp</dimen>
 
-    <dimen name="message_corner_radius">22dp</dimen>
+    <dimen name="message_corner_radius">20dp</dimen>
     <dimen name="message_corner_collapse_radius">4dp</dimen>
     <dimen name="message_bubble_corner_radius">2dp</dimen>
     <dimen name="message_bubble_shadow_distance">1.5dp</dimen>
     <dimen name="message_bubble_horizontal_padding">14dp</dimen>
     <dimen name="shared_contact_action_button_spacing">12dp</dimen>
     <dimen name="shared_contact_action_button_stacked_spacing">8dp</dimen>
-    <dimen name="message_bubble_top_padding">9dp</dimen>
+    <dimen name="message_bubble_top_padding">12dp</dimen>
     <dimen name="message_bubble_top_image_margin">4dp</dimen>
     <dimen name="message_bubble_text_only_top_margin">4dp</dimen>
     <dimen name="message_bubble_top_padding_audio">12dp</dimen>
     <dimen name="message_bubble_collapsed_footer_padding">6dp</dimen>
     <dimen name="message_bubble_edge_margin">32dp</dimen>
-    <dimen name="message_bubble_bottom_padding">9dp</dimen>
-    <dimen name="message_bubble_footer_bottom_padding">7dp</dimen>
+    <dimen name="message_bubble_bottom_padding">12dp</dimen>
+    <dimen name="message_bubble_footer_bottom_padding">10dp</dimen>
     <dimen name="message_bubble_delivery_status_width">20dp</dimen>
-    <dimen name="message_bubble_collapsed_bottom_padding">9dp</dimen>
+    <dimen name="message_bubble_collapsed_bottom_padding">12dp</dimen>
     <dimen name="message_bubble_revealable_padding">12dp</dimen>
     <dimen name="media_bubble_remove_button_size">24dp</dimen>
     <dimen name="media_bubble_edit_button_size">24dp</dimen>
@@ -64,7 +70,7 @@
     <dimen name="media_bubble_max_height_condensed">150dp</dimen>
     <dimen name="media_bubble_sticker_dimens">175dp</dimen>
     <dimen name="media_bubble_gif_width">240dp</dimen>
-    <dimen name="message_audio_width">232dp</dimen>
+    <dimen name="message_audio_width">221dp</dimen>
     <dimen name="message_bubble_default_footer_bottom_margin">-4dp</dimen>
 
     <dimen name="progress_dialog_size">120dp</dimen>
@@ -72,7 +78,7 @@
     <dimen name="thumbnail_default_radius">4dp</dimen>
 
     <dimen name="conversation_bottom_padding">2dp</dimen>
-    <dimen name="conversation_compose_height">44dp</dimen>
+    <dimen name="conversation_compose_height">52dp</dimen>
     <dimen name="conversation_individual_right_gutter">16dp</dimen>
     <dimen name="conversation_individual_left_gutter">16dp</dimen>
     <dimen name="conversation_individual_received_left_gutter">8dp</dimen>

@@ -29,8 +29,14 @@ object HueColors {
   /** Below this luminance, white reads better than black. */
   private const val DARK_COLOR_LUMINANCE = 0.2
 
-  /** How much of the bright colour is left in the dark mode background. */
-  private const val DARK_GROUND_AMOUNT = 0.21f
+  /** Dark mode's background, and the boxes on it, as lightness and saturation. White has to read on both. */
+  private const val DARK_GROUND_LIGHTNESS = 0.19f
+  private const val DARK_GROUND_SATURATION = 0.5f
+  private const val DARK_BOX_LIGHTNESS = 0.33f
+  private const val DARK_BOX_SATURATION = 0.4f
+
+  /** Colours with less saturation than this are greys, and stay that way in dark mode. */
+  private const val GREY_SATURATION = 0.12f
 
   private const val INK = 0xFF000000.toInt()
 
@@ -84,13 +90,24 @@ object HueColors {
   @JvmStatic
   fun wallpaper(context: Context, colors: ChatColors): ChatWallpaper {
     val isDark = DynamicTheme.isDarkTheme(context)
-    val ground = colors.mapColors { if (isDark) ColorUtils.blendARGB(INK, brighten(it), DARK_GROUND_AMOUNT) else it }
+    val ground = colors.mapColors { if (isDark) darkShade(it, DARK_GROUND_LIGHTNESS, DARK_GROUND_SATURATION) else it }
     val gradient = ground.linearGradient
 
     return if (gradient != null) {
       GradientChatWallpaper(gradient.degrees, gradient.colors, gradient.positions, 0f)
     } else {
       SingleColorChatWallpaper(ground.asSingleColor(), 0f)
+    }
+  }
+
+  /** The colour of the boxes in a conversation: other people's messages, the top bar and the message field. */
+  @JvmStatic
+  @ColorInt
+  fun boxColor(context: Context, recipient: Recipient): Int {
+    return if (DynamicTheme.isDarkTheme(context)) {
+      darkShade(chatColor(recipient), DARK_BOX_LIGHTNESS, DARK_BOX_SATURATION)
+    } else {
+      Color.WHITE
     }
   }
 
@@ -138,6 +155,15 @@ object HueColors {
   @ColorInt
   private fun deepen(@ColorInt color: Int): Int {
     return if (ColorUtils.calculateLuminance(color) < DARK_COLOR_LUMINANCE) color else withLightness(color, 0.3f)
+  }
+
+  @ColorInt
+  private fun darkShade(@ColorInt color: Int, lightness: Float, saturation: Float): Int {
+    val hsl = FloatArray(3)
+    ColorUtils.colorToHSL(color, hsl)
+    hsl[1] = if (hsl[1] < GREY_SATURATION) hsl[1] else saturation
+    hsl[2] = lightness
+    return ColorUtils.HSLToColor(hsl)
   }
 
   @ColorInt

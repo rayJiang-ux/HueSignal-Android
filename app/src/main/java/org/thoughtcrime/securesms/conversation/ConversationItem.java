@@ -31,6 +31,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.BackgroundColorSpan;
@@ -109,6 +110,7 @@ import org.thoughtcrime.securesms.contactshare.Contact;
 import org.thoughtcrime.securesms.conversation.clicklisteners.AttachmentCancelClickListener;
 import org.thoughtcrime.securesms.conversation.clicklisteners.ResendClickListener;
 import org.thoughtcrime.securesms.conversation.colors.Colorizer;
+import org.thoughtcrime.securesms.conversation.colors.HueColors;
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectCollection;
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart;
 import org.thoughtcrime.securesms.conversation.ui.payment.PaymentMessageView;
@@ -221,6 +223,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
   private           ConversationItemBodyBubble bodyBubble;
   private           HueBoxLayout               hueBoxes = HueBoxLayout.SINGLE;
+  private @Nullable int[]                      huePhotoBounds;
   private           View                       reply;
   private           View                       replyIcon;
   @Nullable private ViewGroup                  contactPhotoHolder;
@@ -298,6 +301,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   private       Projection.Corners bodyBubbleCorners;
   private       Colorizer          colorizer;
   private       boolean            hasWallpaper;
+  private       float              lastXDownRelativeToThis;
   private       float              lastYDownRelativeToThis;
   private final ProjectionList     colorizerProjections = new ProjectionList(3);
   private       boolean            isBound              = false;
@@ -535,6 +539,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   @Override
   public boolean onInterceptTouchEvent(MotionEvent ev) {
     if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+      lastXDownRelativeToThis = ev.getX();
       lastYDownRelativeToThis = ev.getY();
     }
 
@@ -592,7 +597,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
     boolean needsMeasure = false;
 
-    if (hasQuote(messageRecord)) {
+    if (hasQuote(messageRecord) && hueBoxes != HueBoxLayout.PHOTO_BESIDE_TEXT) {
       if (quoteView == null) {
         throw new AssertionError();
       }
@@ -610,6 +615,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     int collapsedBottomMargin = readDimen(R.dimen.message_bubble_collapsed_bottom_padding);
 
     if (!updatingFooter &&
+        hueBoxes != HueBoxLayout.PHOTO_BESIDE_TEXT &&
         getActiveFooter(messageRecord) == footer &&
         !hasAudio(messageRecord) &&
         !isStoryReaction(messageRecord) &&
@@ -743,7 +749,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       }
     }
 
-    if (!isViewOnceMessage(messageRecord) && (hasThumbnail(messageRecord) || hasBigImageLinkPreview(messageRecord))) {
+    if (hueBoxes != HueBoxLayout.PHOTO_BESIDE_TEXT && !isViewOnceMessage(messageRecord) && (hasThumbnail(messageRecord) || hasBigImageLinkPreview(messageRecord))) {
       int thumbnailWidth = mediaThumbnailStub.require().getMeasuredWidth();
       if (thumbnailWidth > 0 && bodyBubble.getMeasuredWidth() > thumbnailWidth) {
         bodyBubble.getLayoutParams().width = thumbnailWidth;
@@ -829,11 +835,15 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   }
 
   private int getMaxBubbleWidth() {
+    return getMaxBubbleWidth(getMeasuredWidth());
+  }
+
+  private int getMaxBubbleWidth(int rowWidth) {
     int paddings = getPaddingLeft() + getPaddingRight() + ViewUtil.getLeftMargin(bodyBubble) + ViewUtil.getRightMargin(bodyBubble);
     if (groupThread && !messageRecord.isOutgoing() && !messageRecord.isRemoteDelete()) {
       paddings += contactPhoto.getLayoutParams().width + ViewUtil.getLeftMargin(contactPhoto) + ViewUtil.getRightMargin(contactPhoto);
     }
-    return getMeasuredWidth() - paddings;
+    return rowWidth - paddings;
   }
 
   private void initializeAttributes() {
@@ -845,7 +855,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     if (isReleaseNotes) {
       return ContextCompat.getColor(context, R.color.release_notes_bubble);
     }
-    return hasWallpaper ? defaultBubbleColorForWallpaper : defaultBubbleColor;
+    // Hue: a shade of the chat's colour
+    return hasWallpaper ? HueColors.boxColor(context, conversationRecipient.get()) : defaultBubbleColor;
   }
 
   @Override
@@ -876,7 +887,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     MultiselectPart top    = parts.asDouble().getTopPart();
     MultiselectPart bottom = parts.asDouble().getBottomPart();
 
-    if (hasThumbnail(messageRecord)) {
+    if (hueBoxes == HueBoxLayout.PHOTO_BESIDE_TEXT) {
+      return isTouchBesidePhoto() ? bottom : top;
+    } else if (hasThumbnail(messageRecord)) {
       return isTouchBelowBoundary(mediaThumbnailStub.require()) ? bottom : top;
     } else if (hasDocument(messageRecord)) {
       return isTouchBelowBoundary(documentViewStub.get()) ? bottom : top;
@@ -885,6 +898,15 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     } {
       throw new IllegalStateException("Found a situation where we have something other than a thumbnail or a document.");
     }
+  }
+
+  private boolean isTouchBesidePhoto() {
+    Projection photo      = Projection.relativeToParent(this, mediaThumbnailStub.require(), null);
+    float      photoLeft  = photo.getX();
+    float      photoRight = photoLeft + photo.getWidth();
+    photo.release();
+
+    return ViewUtil.isLtr(this) ? lastXDownRelativeToThis > photoRight : lastXDownRelativeToThis < photoLeft;
   }
 
   private boolean isTouchBelowBoundary(@NonNull View child) {
@@ -901,6 +923,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     boolean isAttachmentPart = multiselectPart instanceof MultiselectPart.Attachments;
 
     if (hasThumbnail(messageRecord) && isAttachmentPart) {
+      return getProjectionTop(mediaThumbnailStub.require());
+    } else if (hasThumbnail(messageRecord) && isTextPart && hueBoxes == HueBoxLayout.PHOTO_BESIDE_TEXT) {
       return getProjectionTop(mediaThumbnailStub.require());
     } else if (hasThumbnail(messageRecord) && isTextPart) {
       return getProjectionBottom(mediaThumbnailStub.require());
@@ -1426,6 +1450,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         mediaThumbnailStub.require().setVisibility(VISIBLE);
         mediaThumbnailStub.require().setMinimumThumbnailWidth(readDimen(R.dimen.media_bubble_min_width_with_content));
         mediaThumbnailStub.require().setMaximumThumbnailHeight(readDimen(R.dimen.media_bubble_max_height));
+        mediaThumbnailStub.require().setBesideTextBounds(null);
         mediaThumbnailStub.require().setImageResource(requestManager, Collections.singletonList(new ImageSlide(linkPreview.getThumbnail().get())), showControls, false, getDefaultBubbleColor(hasWallpaper));
         mediaThumbnailStub.require().setThumbnailClickListener(new LinkPreviewThumbnailClickListener());
         mediaThumbnailStub.require().setStartTransferClickListener(downloadClickListener);
@@ -1576,6 +1601,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       mediaThumbnailStub.require().setOnLongClickListener(passthroughClickListener);
       mediaThumbnailStub.require().setOnClickListener(passthroughClickListener);
       mediaThumbnailStub.require().showShade(messageRecord.isDisplayBodyEmpty(getContext()) && !hasExtraText(messageRecord) && !hasCondensedContent(messageRecord));
+      mediaThumbnailStub.require().setBesideTextBounds(huePhotoBounds);
+      bodyBubble.setPhotoBesideText(huePhotoBounds != null ? mediaThumbnailStub.require() : null, readDimen(R.dimen.hue_message_box_gap));
       mediaThumbnailStub.require().setImageResource(requestManager,
                                                     thumbnailSlides,
                                                     showControls,
@@ -1764,20 +1791,20 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       }
     }
 
-    // Hue: a photo with a caption is a box of its own, so it keeps its bottom corners
-    boolean isOwnBox = hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION;
+    // Hue: a photo is a box of its own, so it keeps its corners
+    boolean isOwnBox = hueBoxes.isPhoto();
 
     if (!isOwnBox && !current.isDisplayBodyEmpty(getContext())) {
       bottomStart = 0;
       bottomEnd   = 0;
     }
 
-    if (!(displayMode instanceof ConversationItemDisplayMode.Starred) && isStartOfMessageCluster(current, previous, isGroupThread) && !current.isOutgoing() && isGroupThread) {
+    if (!isOwnBox && !(displayMode instanceof ConversationItemDisplayMode.Starred) && isStartOfMessageCluster(current, previous, isGroupThread) && !current.isOutgoing() && isGroupThread) {
       topStart = 0;
       topEnd   = 0;
     }
 
-    if (hasQuote(messageRecord)) {
+    if (!isOwnBox && hasQuote(messageRecord)) {
       topStart = 0;
       topEnd   = 0;
     }
@@ -2164,7 +2191,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
     if (groupThread && !messageRecord.isOutgoing()) {
       String senderName  = recipient.getDisplayName(getContext());
-      int    senderColor = colorizer.getIncomingGroupSenderColor(getContext(), messageRecord.getFromRecipient());
+      int    senderColor = colorizer.getIncomingBodyTextColor(context, hasWallpaper); // Hue: the photo tells people apart
       senderWithLabelView.bind(senderName, senderColor, conversationMessage.getMemberLabel());
     }
   }
@@ -2248,7 +2275,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                                || (stickerStub.resolved() && stickerStub.get().getVisibility() == VISIBLE)
                                || (revealableStub.resolved() && revealableStub.get().getVisibility() == VISIBLE);
 
-    if (hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION) {
+    if (hueBoxes == HueBoxLayout.PHOTO_BESIDE_TEXT) {
+      ViewUtil.setTopMargin(bodyText, readDimen(R.dimen.message_bubble_top_padding));
+    } else if (hueBoxes == HueBoxLayout.PHOTO) {
       ViewUtil.setTopMargin(bodyText, readDimen(R.dimen.hue_message_box_gap) + readDimen(R.dimen.message_bubble_top_padding));
     } else if (hasContentAboveBody) {
       ViewUtil.setTopMargin(bodyText, readDimen(R.dimen.message_bubble_top_image_margin));
@@ -2284,7 +2313,11 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
     if (mediaThumbnailStub.resolved()) {
       boolean hasQuoteAbove = quoteView != null && quoteView.getVisibility() == VISIBLE;
-      ViewUtil.setTopMargin(mediaThumbnailStub.require(), hasQuoteAbove ? readDimen(R.dimen.message_bubble_top_image_margin) : 0);
+      if (hueBoxes.isPhoto() && (hasQuoteAbove || senderNameVisible)) {
+        ViewUtil.setTopMargin(mediaThumbnailStub.require(), readDimen(R.dimen.hue_message_box_gap) + readDimen(R.dimen.hue_photo_header_padding));
+      } else {
+        ViewUtil.setTopMargin(mediaThumbnailStub.require(), hasQuoteAbove ? readDimen(R.dimen.message_bubble_top_image_margin) : 0);
+      }
     }
   }
 
@@ -2296,21 +2329,82 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     pulseOutliner.setRadius(radius);
     bodyBubbleCorners = new Projection.Corners(radius);
 
-    hueBoxes = getHueBoxLayout(current);
+    hueBoxes       = getHueBoxLayout(current);
+    huePhotoBounds = hueBoxes == HueBoxLayout.PHOTO ? getHuePhotoBesideTextBounds(current) : null;
+    if (huePhotoBounds != null) {
+      hueBoxes = HueBoxLayout.PHOTO_BESIDE_TEXT;
+    } else {
+      bodyBubble.setPhotoBesideText(null, 0);
+    }
+
+    // A reply lines up with the photos and the other messages
+    boolean isTextReply = hueBoxes == HueBoxLayout.SINGLE && hasQuote(current) && !hasAudio(current) && !hasThumbnail(current) && !hasNoBubble(current);
+    bodyBubble.setMinimumWidth(isTextReply ? readDimen(R.dimen.media_bubble_max_width) : 0);
+
     if (hueBoxes == HueBoxLayout.SINGLE) {
       bodyBubble.setBackgroundResource(current.isOutgoing() ? R.drawable.message_bubble_background_sent_alone : R.drawable.message_bubble_background_received_alone);
     } else {
-      bodyBubble.setBackground(new HueBoxesDrawable(radius, this::getHueBoxes));
+      bodyBubble.setBackground(new HueBoxesDrawable(radius, () -> getHueBoxes(true)));
     }
   }
 
   /** Hue: how a message is divided into boxes. */
   private enum HueBoxLayout {
     SINGLE,
-    /** The photo, with any name and quote, above its caption. */
-    PHOTO_AND_CAPTION,
+    /** Any name and quote, the photo, and any caption, below each other. */
+    PHOTO,
+    /** Any name and quote, and below that the photo with its caption beside it. */
+    PHOTO_BESIDE_TEXT,
     /** The play button beside the waveform. */
-    PLAY_AND_WAVEFORM
+    PLAY_AND_WAVEFORM;
+
+    boolean isPhoto() {
+      return this == PHOTO || this == PHOTO_BESIDE_TEXT;
+    }
+  }
+
+  /**
+   * Hue: the size limits of the photo if the message's text fits beside it, or null if the text has to go below.
+   * Albums and looping videos keep the full width.
+   */
+  private @Nullable int[] getHuePhotoBesideTextBounds(@NonNull MessageRecord current) {
+    if (current.isDisplayBodyEmpty(getContext()) || hasExtraText(current) || isContentCondensed() || conversationMessage.getBottomButton() != null) {
+      return null;
+    }
+
+    List<Slide> slides = ((MmsMessageRecord) current).getSlideDeck().getThumbnailSlides();
+    if (slides.size() != 1 || slides.get(0).isVideoGif()) {
+      return null;
+    }
+
+    int rowWidth    = getMeasuredWidth() > 0 ? getMeasuredWidth() : getResources().getDisplayMetrics().widthPixels;
+    int photoWidth  = readDimen(R.dimen.hue_photo_beside_text_width);
+    int columnWidth = getMaxBubbleWidth(rowWidth) - photoWidth - readDimen(R.dimen.hue_message_box_gap) - 2 * readDimen(R.dimen.message_bubble_horizontal_padding);
+    if (columnWidth < readDimen(R.dimen.hue_text_beside_photo_min_width)) {
+      return null;
+    }
+
+    TextPaint paint = new TextPaint(bodyText.getPaint());
+    paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, SignalStore.settings().getMessageFontSize(), getResources().getDisplayMetrics()));
+
+    String text = conversationMessage.getDisplayBody(getContext()).toString().trim();
+    for (String word : text.split("\\s+")) {
+      if (paint.measureText(word) > columnWidth) {
+        return null;
+      }
+    }
+
+    StaticLayout layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, columnWidth)
+                                              .setLineSpacing(bodyText.getLineSpacingExtra(), bodyText.getLineSpacingMultiplier())
+                                              .build();
+
+    int textHeight = layout.getHeight() + readDimen(R.dimen.hue_text_beside_photo_extra_height);
+    int maxHeight  = readDimen(R.dimen.hue_photo_beside_text_max_height);
+    if (textHeight > maxHeight) {
+      return null;
+    }
+
+    return new int[] { photoWidth, photoWidth, Math.max(photoWidth, textHeight), maxHeight };
   }
 
   private @NonNull HueBoxLayout getHueBoxLayout(@NonNull MessageRecord current) {
@@ -2323,22 +2417,42 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     if (hasAudio(current)) {
       AudioSlide audio = ((MmsMessageRecord) current).getSlideDeck().getAudioSlide();
       return audio != null && audio.asAttachment().voiceNote && !hasText && !hasQuote(current) ? HueBoxLayout.PLAY_AND_WAVEFORM : HueBoxLayout.SINGLE;
-    } else if (hasThumbnail(current) && !hasDocument(current) && !hasSticker(current) && !isBorderless(current) && hasText) {
-      return HueBoxLayout.PHOTO_AND_CAPTION;
+    } else if (hasThumbnail(current) && !hasDocument(current) && !hasSticker(current) && !isBorderless(current)) {
+      return HueBoxLayout.PHOTO;
     } else {
       return HueBoxLayout.SINGLE;
     }
   }
 
   /** Hue: the message's boxes as last laid out, relative to the bubble. Empty if it is a single box. */
-  private @NonNull List<RectF> getHueBoxes() {
+  private @NonNull List<RectF> getHueBoxes(boolean includePhoto) {
     int gap    = readDimen(R.dimen.hue_message_box_gap);
     int width  = bodyBubble.getWidth();
     int height = bodyBubble.getHeight();
 
-    if (hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION && mediaThumbnailStub.resolved()) {
-      int photoBottom = mediaThumbnailStub.require().getBottom();
-      return Arrays.asList(new RectF(0, 0, width, photoBottom), new RectF(0, photoBottom + gap, width, height));
+    if (hueBoxes.isPhoto() && mediaThumbnailStub.resolved()) {
+      int         photoTop    = mediaThumbnailStub.require().getTop();
+      int         photoBottom = mediaThumbnailStub.require().getBottom();
+      List<RectF> boxes       = new ArrayList<>(3);
+
+      if (photoTop > gap) {
+        boxes.add(new RectF(0, 0, width, photoTop - gap));
+      }
+      if (includePhoto) {
+        boxes.add(new RectF(mediaThumbnailStub.require().getLeft(), photoTop, mediaThumbnailStub.require().getRight(), photoBottom));
+      }
+      if (hueBoxes == HueBoxLayout.PHOTO_BESIDE_TEXT) {
+        if (ViewUtil.isLtr(this)) {
+          boxes.add(new RectF(mediaThumbnailStub.require().getRight() + gap, photoTop, width, height));
+        } else {
+          boxes.add(new RectF(0, photoTop, mediaThumbnailStub.require().getLeft() - gap, height));
+        }
+        return boxes;
+      }
+      if (height - photoBottom > gap) {
+        boxes.add(new RectF(0, photoBottom + gap, width, height));
+      }
+      return boxes;
     } else if (hueBoxes == HueBoxLayout.PLAY_AND_WAVEFORM && audioViewStub.resolved()) {
       View control = audioViewStub.get().findViewById(R.id.control_toggle);
       Rect bounds  = new Rect(0, 0, control.getWidth(), control.getHeight());
@@ -2624,10 +2738,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       float translationX = Util.halfOffsetFromScale(bodyBubble.getWidth(), bodyBubble.getScaleX());
       float translationY = Util.halfOffsetFromScale(bodyBubble.getHeight(), bodyBubble.getScaleY());
 
-      List<RectF> boxes = getHueBoxes();
-
-      if (!boxes.isEmpty() && (mediaThumb == null || !hasThumbnail(messageRecord))) {
-        for (RectF box : boxes) {
+      if (hueBoxes != HueBoxLayout.SINGLE) {
+        for (RectF box : getHueBoxes(!clipOutMedia)) {
           addHueBoxProjection(coordinateRoot, box, translationX, translationY);
         }
         bodyBubbleToRoot.release();
@@ -2645,17 +2757,12 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
           );
         }
 
-        if (!boxes.isEmpty()) {
-          addHueBoxProjection(coordinateRoot, boxes.get(1), translationX, translationY);
-          bodyBubbleToRoot.release();
-        } else {
-          colorizerProjections.add(
-              bodyBubbleToRoot.scale(bodyBubble.getScaleX())
-                              .insetTop((int) (mediaThumb.getHeight() * bodyBubble.getScaleX()))
-                              .translateX(translationX)
-                              .translateY(translationY)
-          );
-        }
+        colorizerProjections.add(
+            bodyBubbleToRoot.scale(bodyBubble.getScaleX())
+                            .insetTop((int) (mediaThumb.getHeight() * bodyBubble.getScaleX()))
+                            .translateX(translationX)
+                            .translateY(translationY)
+        );
       } else {
         colorizerProjections.add(
             bodyBubbleToRoot.scale(bodyBubble.getScaleX())

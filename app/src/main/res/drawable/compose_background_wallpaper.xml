@@ -7,6 +7,6 @@
         android:color="@color/conversation_item_recv_bubble_color_wallpaper" />
 
     <corners
-        android:radius="26dp" />
+        android:radius="20dp" />
 
 </shape>

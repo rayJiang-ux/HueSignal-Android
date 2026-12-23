@@ -25,8 +25,8 @@ class V2ConversationItemShape(
   companion object {
     // Hue: every message is a box with the same corners on all sides and the same space around it.
     // Keep in step with message_corner_radius and conversation_vertical_message_spacing_* in dimens.xml.
-    private var bigRadius: Float = 22f.dp
-    private var smallRadius: Float = 22f.dp
+    private var bigRadius: Float = 20f.dp
+    private var smallRadius: Float = 20f.dp
 
     private var collapsedSpacing: Float = 4f.dp
     private var defaultSpacing: Float = 4f.dp

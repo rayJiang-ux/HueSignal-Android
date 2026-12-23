@@ -11,6 +11,7 @@ import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationMessage
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.conversation.v2.items.V2ConversationItemUtils.isThumbnailAtBottomOfBubble
 import org.thoughtcrime.securesms.util.hasNoBubble
 import org.signal.core.ui.R as CoreUiR
@@ -90,7 +91,7 @@ class V2ConversationItemTheme(
       ContextCompat.getColor(context, R.color.release_notes_bubble)
     } else {
       if (conversationContext.hasWallpaper()) {
-        ContextCompat.getColor(context, R.color.conversation_item_recv_bubble_color_wallpaper)
+        HueColors.boxColor(context, conversationMessage.threadRecipient) // Hue: a shade of the chat's colour
       } else {
         ContextCompat.getColor(context, R.color.conversation_item_recv_bubble_color_normal)
       }

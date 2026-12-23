@@ -119,6 +119,11 @@ class V2FooterPositionDelegate private constructor(
       return false
     }
 
+    // Hue: a box is often wider than its text, and then the footer already has room beside it
+    if (availableTuck > footerWidth + 8.dp) {
+      return false
+    }
+
     val availableWidth = maxWidth - lastLineWidth - (horizontalFooterPadding * 2)
     if (body.lineCount == 1 && availableWidth > (footerWidth + 8.dp)) {
       displayAtEndOfBody()

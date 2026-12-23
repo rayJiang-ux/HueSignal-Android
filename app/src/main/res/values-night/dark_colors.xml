@@ -148,7 +148,7 @@
 
     <color name="wallpaper_preview_background">@color/transparent_black_60</color>
     <color name="wallpaper_compose_background">@color/signal_colorTransparentInverse4</color>
-    <color name="conversation_send_button_tint">@color/signal_colorNeutralInverse</color>
+    <color name="conversation_send_button_tint">@color/signal_colorNeutral</color>
     <color name="conversation_outgoing_body_color">#000000</color>
     <color name="conversation_outgoing_footer_color">#99000000</color>
 

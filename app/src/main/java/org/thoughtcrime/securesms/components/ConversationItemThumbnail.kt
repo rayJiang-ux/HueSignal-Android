@@ -48,6 +48,9 @@ class ConversationItemThumbnail @JvmOverloads constructor(
   private var minimumThumbnailWidth = 0
   private var maximumThumbnailHeight = 0
 
+  /** Hue: the size limits of a photo with its text beside it, in the order of [normalBounds]. Used by the next [setImageResource]. */
+  var besideTextBounds: IntArray? = null
+
   init {
     inflate(context, R.layout.conversation_item_thumbnail, this)
 
@@ -222,7 +225,10 @@ class ConversationItemThumbnail @JvmOverloads constructor(
     if (slides.size == 1) {
       val slide = slides[0]
 
-      if (slide.isVideoGif) {
+      val besideTextBounds = besideTextBounds
+      if (besideTextBounds != null) {
+        setThumbnailBounds(besideTextBounds)
+      } else if (slide.isVideoGif) {
         setThumbnailBounds(gifBounds)
       } else {
         setThumbnailBounds(normalBounds)

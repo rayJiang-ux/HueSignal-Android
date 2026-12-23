@@ -59,7 +59,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <org.thoughtcrime.securesms.util.views.DarkOverflowToolbar
+    <org.thoughtcrime.securesms.conversation.HueBoxToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
         android:layout_height="@dimen/signal_m3_toolbar_height"
@@ -67,6 +67,8 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:theme="?attr/actionBarStyle"
         app:contentInsetStart="46dp"
         app:contentInsetStartWithNavigation="0dp"
@@ -77,6 +79,10 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="horizontal">
@@ -106,7 +112,7 @@
 
         </LinearLayout>
 
-    </org.thoughtcrime.securesms.util.views.DarkOverflowToolbar>
+    </org.thoughtcrime.securesms.conversation.HueBoxToolbar>
 
     <ViewStub
         android:id="@+id/action_mode_top_bar_stub"

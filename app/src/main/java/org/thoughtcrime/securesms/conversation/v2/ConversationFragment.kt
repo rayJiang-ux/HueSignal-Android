@@ -2324,7 +2324,7 @@ class ConversationFragment :
     if (!resources.isSplitPane() || isFullScreenPane) {
       binding.toolbar.setNavigationIcon(CoreUiR.drawable.symbol_arrow_start_24)
       binding.toolbar.navigationIcon?.setTint(
-        getToolbarTint(viewModel.wallpaperSnapshot, wallpaperEnabled = viewModel.wallpaperSnapshot != null)
+        getToolbarTint(viewModel.recipientSnapshot)
       )
       binding.toolbar.setNavigationContentDescription(R.string.ConversationFragment__content_description_back_button)
       binding.toolbar.setNavigationOnClickListener {
@@ -2410,7 +2410,9 @@ class ConversationFragment :
 
     val wallpaperEnabled = chatWallpaper != null || recipient.isReleaseNotes
 
-    val toolbarTint = getToolbarTint(chatWallpaper, wallpaperEnabled)
+    val toolbarTint = getToolbarTint(recipient)
+    val boxColor = if (recipient.isReleaseNotes) null else HueColors.boxColor(requireContext(), recipient)
+    binding.toolbar.setBoxColor(boxColor ?: Color.TRANSPARENT)
 
     binding.toolbar.setTitleTextColor(toolbarTint)
     binding.conversationTitleView.root.setTint(toolbarTint)
@@ -2421,6 +2423,7 @@ class ConversationFragment :
     binding.scrollToBottom.setWallpaperEnabled(wallpaperEnabled)
     binding.scrollToMention.setWallpaperEnabled(wallpaperEnabled)
     binding.conversationDisabledInput.setWallpaperEnabled(wallpaperEnabled)
+    inputPanel.setHueBoxColor(boxColor)
     inputPanel.setWallpaperEnabled(wallpaperEnabled)
 
     val stateChanged = adapter.onHasWallpaperChanged(wallpaperEnabled)
@@ -2446,17 +2449,13 @@ class ConversationFragment :
     }
   }
 
-  /** Hue: the toolbar takes the chat's colour, so what sits on it has to read against that. */
+  /** Hue: what is on the toolbar has to read against its boxes. */
   @ColorInt
-  private fun getToolbarTint(wallpaper: ChatWallpaper?, wallpaperEnabled: Boolean): Int {
-    val topColor = HueColors.topColor(wallpaper)
-    return if (topColor != null) {
-      HueColors.onColor(topColor)
+  private fun getToolbarTint(recipient: Recipient?): Int {
+    return if (recipient != null && !recipient.isReleaseNotes) {
+      HueColors.onColor(HueColors.boxColor(requireContext(), recipient))
     } else {
-      ContextCompat.getColor(
-        requireContext(),
-        if (wallpaperEnabled) CoreUiR.color.signal_colorNeutralInverse else CoreUiR.color.signal_colorOnSurface
-      )
+      ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorNeutralInverse)
     }
   }
 
