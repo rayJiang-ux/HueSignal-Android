@@ -31,7 +31,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, the rounded top bar, and the tab's main action in it
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
-- `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface
+- `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface. The copies of `text_styles.xml` in `values-v21` and `values-v28` replace those styles on newer phones, so the typeface has to be in all three
 
 ## Design: Colour
 

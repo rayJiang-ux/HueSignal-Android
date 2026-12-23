@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Hue: these replace the styles in values/ as a whole, so each has to name the typeface again. -->
     <style name="Signal.Text.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/hue_bold</item>
+        <item name="android:fontFamily">@font/hue_bold</item>
         <item name="android:lineSpacingExtra">8sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="Signal.Text.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/hue_bold</item>
+        <item name="android:fontFamily">@font/hue_bold</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="Signal.Text.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/hue_bold</item>
+        <item name="android:fontFamily">@font/hue_bold</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -25,22 +32,30 @@
     </style>
 
     <style name="Signal.Text.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0.0125</item>
     </style>
 
     <style name="Signal.Text.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0.0125</item>
     </style>
 
     <style name="Signal.Text.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0.0107</item>
     </style>
 
     <style name="Signal.Text.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:letterSpacing">0.0192</item>
@@ -53,17 +68,23 @@
     </style>
 
     <style name="Signal.Text.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
         <item name="android:lineSpacingExtra">6sp</item>
         <item name="android:letterSpacing">0.0107</item>
     </style>
 
     <style name="Signal.Text.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:letterSpacing">0.0192</item>
     </style>
 
     <style name="Signal.Text.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
         <item name="android:lineSpacingExtra">4sp</item>
         <item name="android:letterSpacing">0.025</item>
     </style>
