@@ -93,7 +93,7 @@ object ConversationItemSelection {
 
     var bitmapHeight = bodyBubble.height
     if (hasReaction) {
-      bitmapHeight += (reactionsView.height - DimensionUnit.DP.toPixels(4f)).toInt()
+      bitmapHeight += (reactionsView.height + DimensionUnit.DP.toPixels(4f)).toInt()
     }
     return createSafeBitmap(bodyBubble.width, bitmapHeight).applyCanvas {
       if (drawConversationItem) {

@@ -23,11 +23,13 @@ class V2ConversationItemShape(
 ) {
 
   companion object {
-    private var bigRadius: Float = 18f.dp
-    private var smallRadius: Float = 4f.dp
+    // Hue: every message is a box with the same corners on all sides and the same space around it.
+    // Keep in step with message_corner_radius and conversation_vertical_message_spacing_* in dimens.xml.
+    private var bigRadius: Float = 22f.dp
+    private var smallRadius: Float = 22f.dp
 
-    private var collapsedSpacing: Float = 1f.dp
-    private var defaultSpacing: Float = 6f.dp
+    private var collapsedSpacing: Float = 4f.dp
+    private var defaultSpacing: Float = 4f.dp
 
     private val clusterTimeout = 3.minutes
   }

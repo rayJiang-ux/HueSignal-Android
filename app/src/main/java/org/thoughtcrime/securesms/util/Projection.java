@@ -133,6 +133,11 @@ public final class Projection {
     return set(x, y, width, height - boundary, newCorners);
   }
 
+  /** Hue: keeps only [box], which is relative to this projection, with the same corners. */
+  public @NonNull Projection cropTo(@NonNull RectF box) {
+    return set(x + box.left, y + box.top, (int) box.width(), (int) box.height(), corners);
+  }
+
   public static @NonNull Projection relativeToParent(@NonNull ViewGroup parent, @NonNull View view, @Nullable Corners corners) {
     Rect viewBounds = new Rect();
 

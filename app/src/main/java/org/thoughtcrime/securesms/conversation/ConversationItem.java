@@ -22,6 +22,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -128,6 +129,7 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore;
 import org.thoughtcrime.securesms.linkpreview.LinkPreview;
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory;
 import org.thoughtcrime.securesms.mediapreview.MediaPreviewCache;
+import org.thoughtcrime.securesms.mms.AudioSlide;
 import org.thoughtcrime.securesms.mms.ImageSlide;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.mms.Slide;
@@ -164,6 +166,7 @@ import org.thoughtcrime.securesms.video.inline.InlineVideoHost;
 import org.thoughtcrime.securesms.video.inline.InlineVideoLoopPolicy;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -217,6 +220,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   private ConversationItemDisplayMode displayMode;
 
   private           ConversationItemBodyBubble bodyBubble;
+  private           HueBoxLayout               hueBoxes = HueBoxLayout.SINGLE;
   private           View                       reply;
   private           View                       replyIcon;
   @Nullable private ViewGroup                  contactPhotoHolder;
@@ -441,8 +445,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     lastFooterWasCollapsed      = false;
 
     setGutterSizes(messageRecord, groupThread);
-    setMessageShape(messageRecord, previousMessageRecord, nextMessageRecord, groupThread);
+    setMessageShape(messageRecord);
     setMediaAttributes(messageRecord, previousMessageRecord, nextMessageRecord, groupThread, hasWallpaper, isMessageRequestAccepted, allowedToPlayInline);
+    setHueVoiceMargins();
 
     InlineVideoHost surfaceHost = getSurfaceHost();
     if (surfaceHost == null || !surfaceHost.isShowing(mediaItem)) {
@@ -1725,7 +1730,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                                    boolean isGroupThread)
   {
     int defaultRadius  = readDimen(R.dimen.message_corner_radius);
-    int collapseRadius = readDimen(R.dimen.message_corner_collapse_radius);
+    int collapseRadius = defaultRadius; // Hue: all corners are the same
 
     int topStart    = defaultRadius;
     int topEnd      = defaultRadius;
@@ -1759,7 +1764,10 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       }
     }
 
-    if (!current.isDisplayBodyEmpty(getContext())) {
+    // Hue: a photo with a caption is a box of its own, so it keeps its bottom corners
+    boolean isOwnBox = hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION;
+
+    if (!isOwnBox && !current.isDisplayBodyEmpty(getContext())) {
       bottomStart = 0;
       bottomEnd   = 0;
     }
@@ -1774,7 +1782,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       topEnd   = 0;
     }
 
-    if (hasLinkPreview(messageRecord) || hasExtraText(messageRecord) || hasCondensedContent(messageRecord)) {
+    if (!isOwnBox && (hasLinkPreview(messageRecord) || hasExtraText(messageRecord) || hasCondensedContent(messageRecord))) {
       bottomStart = 0;
       bottomEnd   = 0;
     }
@@ -1788,19 +1796,13 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
   private void setSharedContactCorners(@NonNull MessageRecord current, @NonNull Optional<MessageRecord> previous, @NonNull Optional<MessageRecord> next, boolean isGroupThread) {
     if (messageRecord.isDisplayBodyEmpty(getContext())) {
-      if (isSingularMessage(current, previous, next, isGroupThread) || isEndOfMessageCluster(current, next, isGroupThread)) {
-        sharedContactStub.get().setSingularStyle();
-      } else if (current.isOutgoing()) {
-        sharedContactStub.get().setClusteredOutgoingStyle();
-      } else {
-        sharedContactStub.get().setClusteredIncomingStyle();
-      }
+      sharedContactStub.get().setSingularStyle(); // Hue: all corners are the same
     }
   }
 
   private void setLinkPreviewCorners(@NonNull MessageRecord current, @NonNull Optional<MessageRecord> previous, @NonNull Optional<MessageRecord> next, boolean isGroupThread, boolean bigImage) {
     int defaultRadius  = readDimen(R.dimen.message_corner_radius);
-    int collapseRadius = readDimen(R.dimen.message_corner_collapse_radius);
+    int collapseRadius = defaultRadius; // Hue: all corners are the same
 
     if (bigImage || hasQuote(current)) {
       linkPreviewStub.get().setCorners(0, 0);
@@ -1949,11 +1951,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
           quoteView.setTopCornerSizes(true, true);
         }
       } else if (!isSingularMessage(current, previous, next, isGroupThread)) {
-        if (current.isOutgoing()) {
-          quoteView.setTopCornerSizes(true, false);
-        } else {
-          quoteView.setTopCornerSizes(false, true);
-        }
+        quoteView.setTopCornerSizes(true, true); // Hue: all corners are the same
       }
 
       if (!isFooterVisible(current, next, isGroupThread) && isStoryReaction(current)) {
@@ -2250,7 +2248,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                                || (stickerStub.resolved() && stickerStub.get().getVisibility() == VISIBLE)
                                || (revealableStub.resolved() && revealableStub.get().getVisibility() == VISIBLE);
 
-    if (hasContentAboveBody) {
+    if (hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION) {
+      ViewUtil.setTopMargin(bodyText, readDimen(R.dimen.hue_message_box_gap) + readDimen(R.dimen.message_bubble_top_padding));
+    } else if (hasContentAboveBody) {
       ViewUtil.setTopMargin(bodyText, readDimen(R.dimen.message_bubble_top_image_margin));
     } else if (senderNameVisible) {
       ViewUtil.setTopMargin(bodyText, 0);
@@ -2288,79 +2288,120 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     }
   }
 
-  private void setOutlinerRadii(Outliner outliner, int topStart, int topEnd, int bottomEnd, int bottomStart) {
-    if (ViewUtil.isRtl(this)) {
-      outliner.setRadii(topEnd, topStart, bottomStart, bottomEnd);
+  /** Hue: every message is a box with the same corners on all sides, also when several follow each other. */
+  private void setMessageShape(@NonNull MessageRecord current) {
+    int radius = readDimen(R.dimen.message_corner_radius);
+
+    outliner.setRadius(radius);
+    pulseOutliner.setRadius(radius);
+    bodyBubbleCorners = new Projection.Corners(radius);
+
+    hueBoxes = getHueBoxLayout(current);
+    if (hueBoxes == HueBoxLayout.SINGLE) {
+      bodyBubble.setBackgroundResource(current.isOutgoing() ? R.drawable.message_bubble_background_sent_alone : R.drawable.message_bubble_background_received_alone);
     } else {
-      outliner.setRadii(topStart, topEnd, bottomEnd, bottomStart);
+      bodyBubble.setBackground(new HueBoxesDrawable(radius, this::getHueBoxes));
     }
   }
 
-  private @NonNull Projection.Corners getBodyBubbleCorners(int topStart, int topEnd, int bottomEnd, int bottomStart) {
-    if (ViewUtil.isRtl(this)) {
-      return new Projection.Corners(topEnd, topStart, bottomStart, bottomEnd);
+  /** Hue: how a message is divided into boxes. */
+  private enum HueBoxLayout {
+    SINGLE,
+    /** The photo, with any name and quote, above its caption. */
+    PHOTO_AND_CAPTION,
+    /** The play button beside the waveform. */
+    PLAY_AND_WAVEFORM
+  }
+
+  private @NonNull HueBoxLayout getHueBoxLayout(@NonNull MessageRecord current) {
+    if (current.isRemoteDelete() || isViewOnceMessage(current) || hasNoBubble(current) || hasSharedContact(current) || hasLinkPreview(current) || isGiftMessage(current)) {
+      return HueBoxLayout.SINGLE;
+    }
+
+    boolean hasText = !current.isDisplayBodyEmpty(getContext()) || hasExtraText(current);
+
+    if (hasAudio(current)) {
+      AudioSlide audio = ((MmsMessageRecord) current).getSlideDeck().getAudioSlide();
+      return audio != null && audio.asAttachment().voiceNote && !hasText && !hasQuote(current) ? HueBoxLayout.PLAY_AND_WAVEFORM : HueBoxLayout.SINGLE;
+    } else if (hasThumbnail(current) && !hasDocument(current) && !hasSticker(current) && !isBorderless(current) && hasText) {
+      return HueBoxLayout.PHOTO_AND_CAPTION;
     } else {
-      return new Projection.Corners(topStart, topEnd, bottomEnd, bottomStart);
+      return HueBoxLayout.SINGLE;
     }
   }
 
-  private void setMessageShape(@NonNull MessageRecord current, @NonNull Optional<MessageRecord> previous, @NonNull Optional<MessageRecord> next, boolean isGroupThread) {
-    int bigRadius   = readDimen(R.dimen.message_corner_radius);
-    int smallRadius = readDimen(R.dimen.message_corner_collapse_radius);
+  /** Hue: the message's boxes as last laid out, relative to the bubble. Empty if it is a single box. */
+  private @NonNull List<RectF> getHueBoxes() {
+    int gap    = readDimen(R.dimen.hue_message_box_gap);
+    int width  = bodyBubble.getWidth();
+    int height = bodyBubble.getHeight();
 
-    int background;
+    if (hueBoxes == HueBoxLayout.PHOTO_AND_CAPTION && mediaThumbnailStub.resolved()) {
+      int photoBottom = mediaThumbnailStub.require().getBottom();
+      return Arrays.asList(new RectF(0, 0, width, photoBottom), new RectF(0, photoBottom + gap, width, height));
+    } else if (hueBoxes == HueBoxLayout.PLAY_AND_WAVEFORM && audioViewStub.resolved()) {
+      View control = audioViewStub.get().findViewById(R.id.control_toggle);
+      Rect bounds  = new Rect(0, 0, control.getWidth(), control.getHeight());
+      bodyBubble.offsetDescendantRectToMyCoords(control, bounds);
 
-    if (isSingularMessage(current, previous, next, isGroupThread) || displayMode == ConversationItemDisplayMode.EditHistory.INSTANCE) {
-      if (current.isOutgoing()) {
-        background = R.drawable.message_bubble_background_sent_alone;
-        outliner.setRadius(bigRadius);
-        pulseOutliner.setRadius(bigRadius);
-        bodyBubbleCorners = new Projection.Corners(bigRadius);
+      int inset = readDimen(R.dimen.hue_play_box_inset);
+      if (ViewUtil.isLtr(this)) {
+        int edge = bounds.right + inset;
+        return Arrays.asList(new RectF(0, 0, edge, height), new RectF(edge + gap, 0, width, height));
       } else {
-        background = R.drawable.message_bubble_background_received_alone;
-        outliner.setRadius(bigRadius);
-        pulseOutliner.setRadius(bigRadius);
-        bodyBubbleCorners = new Projection.Corners(bigRadius);
-      }
-    } else if (isStartOfMessageCluster(current, previous, isGroupThread)) {
-      if (current.isOutgoing()) {
-        background = R.drawable.message_bubble_background_sent_start;
-        setOutlinerRadii(outliner, bigRadius, bigRadius, smallRadius, bigRadius);
-        setOutlinerRadii(pulseOutliner, bigRadius, bigRadius, smallRadius, bigRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(bigRadius, bigRadius, smallRadius, bigRadius);
-      } else {
-        background = R.drawable.message_bubble_background_received_start;
-        setOutlinerRadii(outliner, bigRadius, bigRadius, bigRadius, smallRadius);
-        setOutlinerRadii(pulseOutliner, bigRadius, bigRadius, bigRadius, smallRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(bigRadius, bigRadius, bigRadius, smallRadius);
-      }
-    } else if (isEndOfMessageCluster(current, next, isGroupThread)) {
-      if (current.isOutgoing()) {
-        background = R.drawable.message_bubble_background_sent_end;
-        setOutlinerRadii(outliner, bigRadius, smallRadius, bigRadius, bigRadius);
-        setOutlinerRadii(pulseOutliner, bigRadius, smallRadius, bigRadius, bigRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(bigRadius, smallRadius, bigRadius, bigRadius);
-      } else {
-        background = R.drawable.message_bubble_background_received_end;
-        setOutlinerRadii(outliner, smallRadius, bigRadius, bigRadius, bigRadius);
-        setOutlinerRadii(pulseOutliner, smallRadius, bigRadius, bigRadius, bigRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(smallRadius, bigRadius, bigRadius, bigRadius);
+        int edge = bounds.left - inset;
+        return Arrays.asList(new RectF(edge, 0, width, height), new RectF(0, 0, edge - gap, height));
       }
     } else {
-      if (current.isOutgoing()) {
-        background = R.drawable.message_bubble_background_sent_middle;
-        setOutlinerRadii(outliner, bigRadius, smallRadius, smallRadius, bigRadius);
-        setOutlinerRadii(pulseOutliner, bigRadius, smallRadius, smallRadius, bigRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(bigRadius, smallRadius, smallRadius, bigRadius);
-      } else {
-        background = R.drawable.message_bubble_background_received_middle;
-        setOutlinerRadii(outliner, smallRadius, bigRadius, bigRadius, smallRadius);
-        setOutlinerRadii(pulseOutliner, smallRadius, bigRadius, bigRadius, smallRadius);
-        bodyBubbleCorners = getBodyBubbleCorners(smallRadius, bigRadius, bigRadius, smallRadius);
-      }
+      return Collections.emptyList();
+    }
+  }
+
+  /** Hue: moves what belongs to the waveform out of the play button's box. */
+  private void setHueVoiceMargins() {
+    if (!audioViewStub.resolved()) {
+      return;
     }
 
-    bodyBubble.setBackgroundResource(background);
+    boolean split      = hueBoxes == HueBoxLayout.PLAY_AND_WAVEFORM;
+    int     padding    = readDimen(R.dimen.message_bubble_horizontal_padding);
+    int     inset      = readDimen(R.dimen.hue_play_box_inset);
+    int     controlEnd = inset + readDimen(R.dimen.hue_play_control_size);
+    int     waveStart  = controlEnd + inset + readDimen(R.dimen.hue_message_box_gap);
+
+    setStartMargin(audioViewStub.get(), split ? inset : padding);
+    setStartMargin(audioViewStub.get().findViewById(R.id.seek), split ? waveStart - controlEnd : 0);
+    setStartMargin(footer, split ? waveStart + padding : padding);
+    if (groupSenderHolder != null) {
+      setStartMargin(groupSenderHolder, split ? waveStart : 0);
+    }
+  }
+
+  private static void setStartMargin(@NonNull View view, int margin) {
+    ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+    if (params.getMarginStart() != margin) {
+      params.setMarginStart(margin);
+      view.setLayoutParams(params);
+    }
+  }
+
+  /** Hue: the play button sits in the middle of its box, which is as tall as the whole message. */
+  @Override
+  protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+    super.onLayout(changed, left, top, right, bottom);
+
+    if (audioViewStub == null || !audioViewStub.resolved()) {
+      return;
+    }
+
+    View control = audioViewStub.get().findViewById(R.id.control_toggle);
+    if (hueBoxes == HueBoxLayout.PLAY_AND_WAVEFORM) {
+      Rect bounds = new Rect(0, 0, control.getWidth(), control.getHeight());
+      bodyBubble.offsetDescendantRectToMyCoords(control, bounds);
+      control.setTranslationY((bodyBubble.getHeight() - bounds.height()) / 2f - bounds.top);
+    } else {
+      control.setTranslationY(0);
+    }
   }
 
   private boolean isStartOfMessageCluster(@NonNull MessageRecord current, @NonNull Optional<MessageRecord> previous, boolean isGroupThread) {
@@ -2583,7 +2624,14 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       float translationX = Util.halfOffsetFromScale(bodyBubble.getWidth(), bodyBubble.getScaleX());
       float translationY = Util.halfOffsetFromScale(bodyBubble.getHeight(), bodyBubble.getScaleY());
 
-      if (hasThumbnail(messageRecord) && mediaThumb != null) {
+      List<RectF> boxes = getHueBoxes();
+
+      if (!boxes.isEmpty() && (mediaThumb == null || !hasThumbnail(messageRecord))) {
+        for (RectF box : boxes) {
+          addHueBoxProjection(coordinateRoot, box, translationX, translationY);
+        }
+        bodyBubbleToRoot.release();
+      } else if (hasThumbnail(messageRecord) && mediaThumb != null) {
         if (hasQuote(messageRecord) && quoteView != null) {
           Projection quote        = Projection.relativeToParent(coordinateRoot, bodyBubble, bodyBubbleCorners).translateX(bodyBubble.getTranslationX());
           int        quoteViewTop = (int) quote.getY();
@@ -2597,12 +2645,17 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
           );
         }
 
-        colorizerProjections.add(
-            bodyBubbleToRoot.scale(bodyBubble.getScaleX())
-                            .insetTop((int) (mediaThumb.getHeight() * bodyBubble.getScaleX()))
-                            .translateX(translationX)
-                            .translateY(translationY)
-        );
+        if (!boxes.isEmpty()) {
+          addHueBoxProjection(coordinateRoot, boxes.get(1), translationX, translationY);
+          bodyBubbleToRoot.release();
+        } else {
+          colorizerProjections.add(
+              bodyBubbleToRoot.scale(bodyBubble.getScaleX())
+                              .insetTop((int) (mediaThumb.getHeight() * bodyBubble.getScaleX()))
+                              .translateX(translationX)
+                              .translateY(translationY)
+          );
+        }
       } else {
         colorizerProjections.add(
             bodyBubbleToRoot.scale(bodyBubble.getScaleX())
@@ -2638,6 +2691,20 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     }
 
     return colorizerProjections;
+  }
+
+  /** Hue: the same as for a whole bubble, for one of its boxes. */
+  private void addHueBoxProjection(@NonNull ViewGroup coordinateRoot, @NonNull RectF box, float translationX, float translationY) {
+    float scale = bodyBubble.getScaleX();
+
+    colorizerProjections.add(
+        Projection.relativeToParent(coordinateRoot, bodyBubble, bodyBubbleCorners)
+                  .translateX(bodyBubble.getTranslationX())
+                  .cropTo(box)
+                  .scale(scale)
+                  .translateX(box.left * (scale - 1) + translationX)
+                  .translateY(box.top * (scale - 1) + translationY)
+    );
   }
 
   @Override

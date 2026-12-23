@@ -4,7 +4,7 @@ The app is called **Squiggle** on the phone (`app_name`). The branches, files, s
 
 An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
 
-**This is the `hue-bento` trial branch.** It tries the Bento home screen on top of `hue`. If it is kept, merge it into `hue` and remove this paragraph. If not, delete the branch.
+**This is the `hue-bento` trial branch.** It tries Bento, on the home screen and inside chats, on top of `hue`. If it is kept, merge it into `hue` and remove this paragraph. If not, delete the branch.
 
 ## Rules
 
@@ -29,6 +29,10 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `HueBoxes.kt` and `hue_conversation_list_box.xml`: the pinned chats and the six newest unread, unmuted chats become boxes in a six-column grid (`ConversationListFragment.java`). The database is untouched, only the first page is reordered
 - `ConversationListItem.java`: fills a box, shows its photo or video, and makes it as tall as its message needs. Boxes can't be swiped to archive; the long-press menu still does it
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, the rounded top bar, and the tab's main action in it
+- `ConversationItem.java`, `HueBoxesDrawable.kt`: divide a photo and its caption, or a voice message, into boxes (`getHueBoxLayout`). `Projection.cropTo` keeps the colour drawing in step with those boxes
+- `V2ConversationItemShape.kt`, `dimens.xml`: corners and spacing of messages. Text messages and all others are drawn by separate code, so both have to change together
+- `V2ConversationItemTextOnlyViewHolder.kt`: `presentBodySize` makes the newest message large
+- `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as small boxes
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
 - `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface. The copies of `text_styles.xml` in `values-v21` and `values-v28` replace those styles on newer phones, so the typeface has to be in all three
@@ -37,6 +41,9 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 - Every chat has its own colour, which fills the conversation background
 - Your bubbles are black and theirs are white; a reply shows its quote in a shaded block inside the bubble
+- Every message is a box with the same rounded corners and the same space around it, also when one person sends several
+- A photo and its caption are two boxes. So are the play button and the waveform of a voice message, unless it has text or a reply with it. Reactions are small boxes below the message: black for yours, white for theirs
+- The newest message is large and bold if someone else sent it and it is at most 60 characters
 - In dark mode the background is a deep shade of the chat's colour and your bubbles are the bright one
 - Pinned chats (up to Signal's limit of four) are colour boxes at the top of the list and keep their place. Unread chats are boxes below them, newest first, and go back to being normal rows once read. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
 - The list has no "Pinned" or "Chats" headings; the screen's title already says Chats. Three small coloured blocks mark where the boxes end (`HueBoxDivider.kt`)
@@ -48,7 +55,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 ## Not done yet
 
-- Bento covers the home screen only. Inside a chat nothing has changed yet
+- Inside a chat, the top bar and the message field are not boxes yet
+- The Bento drawing has captions and reactions beside the message. They are below it, because wide messages leave no room
 - A voice message shows as text in its box
 - In light mode the phone's own status bar icons stay dark, also over the dark green and purple chats
 - Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The boxes have to be rebuilt there when it becomes the default

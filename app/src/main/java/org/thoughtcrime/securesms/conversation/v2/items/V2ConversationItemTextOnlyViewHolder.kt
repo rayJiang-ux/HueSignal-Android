@@ -80,6 +80,10 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     private val STYLE_FACTORY = SearchUtil.StyleFactory { arrayOf<CharacterStyle>(BackgroundColorSpan(Color.YELLOW), ForegroundColorSpan(Color.BLACK)) }
     private const val CONDENSED_MODE_MAX_LINES = 3
 
+    /** Hue: the newest message is large and bold if it is someone else's and no longer than this. */
+    private const val LARGE_BODY_MAX_LENGTH = 60
+    private const val LARGE_BODY_SCALE = 1.6f
+
     private val footerCorners = Projection.Corners(18f.dp)
     private val transparentChatColors = ChatColors.forColor(ChatColors.Id.NotSet, Color.TRANSPARENT)
   }
@@ -112,6 +116,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
   private var reactionMeasureListener: ReactionMeasureListener = ReactionMeasureListener()
   private var formattedDate: FormattedDate? = null
+  private val bodyTypeface: Typeface? = binding.body.typeface
 
   private val bodyBubbleDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
   private val footerDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
@@ -443,8 +448,23 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     val bodyText = StringUtil.trim(styledText)
 
+    presentBodySize(bodyText.length)
     binding.body.visible = bodyText.isNotEmpty()
     binding.body.text = bodyText
+  }
+
+  /** Hue: has to come before the text is set, because emoji are scaled from the size at that time. */
+  private fun presentBodySize(length: Int) {
+    val isLarge = binding.isIncoming &&
+      bindingAdapterPosition == 0 &&
+      conversationContext.displayMode is ConversationItemDisplayMode.Standard &&
+      length in 1..LARGE_BODY_MAX_LENGTH &&
+      !conversationMessage.messageRecord.isRemoteDelete &&
+      !conversationMessage.messageRecord.hasNoBubble(context)
+
+    val size = SignalStore.settings.messageFontSize.toFloat()
+    binding.body.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isLarge) size * LARGE_BODY_SCALE else size)
+    binding.body.typeface = if (isLarge) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface
   }
 
   private fun linkifyMessageBody(messageBody: Spannable) {

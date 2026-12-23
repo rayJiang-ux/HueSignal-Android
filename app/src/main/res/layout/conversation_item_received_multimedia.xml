@@ -343,7 +343,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@id/body_bubble"
         android:layout_alignStart="@id/body_bubble"
-        android:layout_marginTop="-4dp"
+        android:layout_marginTop="@dimen/hue_message_box_gap"
         android:orientation="horizontal"
         app:rcv_outgoing="false" />
 

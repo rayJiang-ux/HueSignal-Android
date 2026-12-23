@@ -132,7 +132,7 @@
     <color name="quote_missing_icon_color">@color/core_grey_05</color>
 
     <color name="reactions_pill_text_color">@color/signal_colorOnSurfaceVariant</color>
-    <color name="reactions_pill_selected_text_color">@color/core_grey_15</color>
+    <color name="reactions_pill_selected_text_color">@color/signal_colorNeutral</color>
     <color name="reactions_screen_dark_shade_color">#D91B1C1F</color>
     <color name="reactions_screen_light_shade_color">@color/transparent_white_10</color>
 
