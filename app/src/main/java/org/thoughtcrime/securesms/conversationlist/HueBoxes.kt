@@ -28,10 +28,10 @@ data class HueBox(val start: Int, val span: Int, val size: Size) {
    * @param pictureHeightDp The height while the box shows a photo or video, at the default font size.
    */
   enum class Size(val minHeightDp: Int, val pictureHeightDp: Int, val textSizeSp: Float, val maxLines: Int, val paddingDp: Int) {
-    LARGE(minHeightDp = 124, pictureHeightDp = 208, textSizeSp = 26f, maxLines = 5, paddingDp = 18),
-    MEDIUM(minHeightDp = 112, pictureHeightDp = 184, textSizeSp = 19f, maxLines = 6, paddingDp = 16),
-    NARROW(minHeightDp = 112, pictureHeightDp = 160, textSizeSp = 16f, maxLines = 7, paddingDp = 13),
-    WIDE(minHeightDp = 92, pictureHeightDp = 208, textSizeSp = 21f, maxLines = 5, paddingDp = 18)
+    LARGE(minHeightDp = 104, pictureHeightDp = 176, textSizeSp = 22f, maxLines = 5, paddingDp = 15),
+    MEDIUM(minHeightDp = 94, pictureHeightDp = 156, textSizeSp = 17f, maxLines = 6, paddingDp = 14),
+    NARROW(minHeightDp = 94, pictureHeightDp = 136, textSizeSp = 15f, maxLines = 7, paddingDp = 12),
+    WIDE(minHeightDp = 78, pictureHeightDp = 176, textSizeSp = 18f, maxLines = 5, paddingDp = 15)
   }
 }
 
@@ -71,16 +71,13 @@ object HueBoxes {
       return firstPage
     }
 
-    val rows = firstPage - (pinned + unread).toSet()
-    val hasOtherChats = rows.any { it.type == Conversation.Type.THREAD }
-
-    // The boxes need no heading. Theirs is marked, so that the list can hide it, and so is "Chats" if nothing is left below it.
-    val pinnedHeading = rows.filter { it.type == Conversation.Type.PINNED_HEADER }
-    val otherRows = (rows - pinnedHeading.toSet()).map {
-      if (it.type == Conversation.Type.UNPINNED_HEADER && !hasOtherChats) Conversation(it.threadRecord, FULL_ROW) else it
+    // The boxes need no "Pinned" heading, and "Chats" would repeat the screen's title. Both are marked, so that the list can hide them.
+    val rows = (firstPage - (pinned + unread).toSet()).map {
+      if (it.type == Conversation.Type.PINNED_HEADER || it.type == Conversation.Type.UNPINNED_HEADER) Conversation(it.threadRecord, FULL_ROW) else it
     }
+    val (pinnedHeading, otherRows) = rows.partition { it.type == Conversation.Type.PINNED_HEADER }
 
-    return pinnedHeading.map { Conversation(it.threadRecord, FULL_ROW) } + inBoxes(pinned) + inBoxes(unread) + otherRows
+    return pinnedHeading + inBoxes(pinned) + inBoxes(unread) + otherRows
   }
 
   private fun inBoxes(conversations: List<Conversation>): List<Conversation> {

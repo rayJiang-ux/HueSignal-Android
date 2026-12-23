@@ -65,7 +65,7 @@ import org.thoughtcrime.securesms.R
 
 private val LOTTIE_SIZE = 28.dp
 
-private val HueTabShape = RoundedCornerShape(24.dp)
+private val HueTabShape = RoundedCornerShape(20.dp)
 
 /**
  * Chats list bottom navigation bar.
@@ -82,10 +82,10 @@ fun MainNavigationBar(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
     modifier = modifier
-      .padding(horizontal = 12.dp, vertical = 12.dp)
-      .widthIn(max = 420.dp)
+      .padding(horizontal = 24.dp, vertical = 10.dp)
+      .widthIn(max = 380.dp)
       .fillMaxWidth()
-      .height(if (state.compact) 52.dp else 64.dp)
+      .height(if (state.compact) 46.dp else 54.dp)
       .selectableGroup()
   ) {
     state.destinations.forEach { destination ->
