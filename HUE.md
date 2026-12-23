@@ -26,7 +26,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `ConversationTitleView.java`: the name, subtitle, verified mark and timer take black or white to suit the chat's colour
 - `HueBoxes.kt` and `hue_conversation_list_box.xml`: the pinned chats and the six newest unread, unmuted chats become boxes in a six-column grid (`ConversationListFragment.java`). The database is untouched, only the first page is reordered
 - `ConversationListItem.java`: fills a box, shows its photo or video, and makes it as tall as its message needs. Boxes can't be swiped to archive; the long-press menu still does it
-- `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, and the tab's main action in the top bar
+- `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, the rounded top bar, and the tab's main action in it
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
 - `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface
@@ -40,6 +40,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - The list has no "Pinned" or "Chats" headings; the screen's title already says Chats. Three small coloured blocks mark where the boxes end (`HueBoxDivider.kt`)
 - All other chats are normal rows, muted ones too. So are unread chats past the sixth, with a coloured count
 - The bottom menu is three floating boxes, and only the selected tab shows its label
+- The top bar is a rounded grey box on every tab, and doesn't change when the list scrolls
 - New chat is a pencil in the top bar
 - Typeface: Bricolage Grotesque
 

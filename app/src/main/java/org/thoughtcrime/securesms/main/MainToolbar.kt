@@ -78,6 +78,7 @@ import org.signal.core.ui.compose.TextFields
 import org.signal.core.ui.compose.Tooltips
 import org.signal.core.ui.compose.circularReveal
 import org.signal.core.ui.compose.statusBarsCompat
+import org.signal.core.ui.compose.theme.SignalTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.calls.log.CallLogFilter
@@ -260,7 +261,7 @@ private fun ActionModeToolbar(
   ActionModeTopBar(
     title = pluralStringResource(R.plurals.ConversationListFragment_s_selected, state.actionModeCount, state.actionModeCount),
     onCloseClick = callback::onCloseActionModeClick,
-    toolbarColor = state.barColor
+    toolbarColor = null
   )
 }
 
@@ -340,7 +341,7 @@ private fun SearchToolbar(
         Text(text = stringResource(state.searchHint))
       },
       modifier = modifier
-        .background(color = state.barColor ?: MaterialTheme.colorScheme.surface)
+        .background(color = MaterialTheme.colorScheme.surface)
         .height(dimensionResource(R.dimen.signal_m3_toolbar_height))
         .padding(horizontal = 16.dp, vertical = 10.dp)
         .fillMaxWidth()
@@ -392,10 +393,18 @@ private fun PrimaryToolbar(
   enabled: Boolean = true,
   onSearchButtonPositioned: (Float) -> Unit
 ) {
+  // Hue: a rounded box that looks the same on every tab, instead of a bar that turns grey once the list scrolls under it.
   TopAppBar(
     colors = TopAppBarDefaults.topAppBarColors(
-      containerColor = state.barColor ?: MaterialTheme.colorScheme.surface
+      containerColor = Color.Transparent
     ),
+    expandedHeight = 52.dp,
+    windowInsets = WindowInsets(0, 0, 0, 0),
+    modifier = Modifier
+      .windowInsetsPadding(WindowInsets.statusBarsCompat)
+      .padding(horizontal = 12.dp, vertical = 6.dp)
+      .clip(RoundedCornerShape(20.dp))
+      .background(SignalTheme.colors.colorSurface2),
     title = {
       Text(
         text = stringResource(state.destination.label),

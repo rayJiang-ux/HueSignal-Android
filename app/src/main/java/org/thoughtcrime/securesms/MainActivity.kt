@@ -886,13 +886,14 @@ class MainActivity :
   override fun bindScrollHelper(recyclerView: RecyclerView, lifecycleOwner: LifecycleOwner, chatFolders: RecyclerView, setChatFolder: (Int) -> Unit) {
     Material3OnScrollHelper(
       activity = this,
-      views = listOf(chatFolders),
+      views = listOf(),
       viewStubs = listOf(),
       onSetToolbarColor = {
         toolbarViewModel.setToolbarColor(it)
       },
       lifecycleOwner = lifecycleOwner,
-      setChatFolderColor = setChatFolder
+      // Hue: the title is in a box of its own, so nothing around the folders turns grey on scrolling, and the picked folder keeps its colour.
+      setChatFolderColor = { setChatFolder(ContextCompat.getColor(this, CoreUiR.color.signal_colorSurface2)) }
     ).attach(recyclerView)
   }
 
