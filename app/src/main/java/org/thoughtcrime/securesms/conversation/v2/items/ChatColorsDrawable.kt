@@ -54,6 +54,15 @@ class ChatColorsDrawable(
 
   private var corners: FloatArray = floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
 
+  /** Hue: a top corner that is cut out of the box. */
+  var notch: HueBoxNotch? = null
+    set(value) {
+      if (field != value) {
+        field = value
+        invalidateSelf()
+      }
+    }
+
   private var localChatColors: ChatColors? = null
   private var localMask: Drawable? = null
 
@@ -70,7 +79,12 @@ class ChatColorsDrawable(
     } else {
       path.reset()
       rect.set(bounds)
-      path.addRoundRect(rect, corners, Path.Direction.CW)
+      val notch = notch
+      if (notch != null) {
+        notch.addBoxTo(path, rect)
+      } else {
+        path.addRoundRect(rect, corners, Path.Direction.CW)
+      }
       canvas.withClip(path) {
         canvas.drawColor(chatColors.asSingleColor())
       }
@@ -111,7 +125,12 @@ class ChatColorsDrawable(
    */
   fun applyMaskProjection(projection: Projection) {
     path.reset()
-    projection.applyToPath(path)
+    val notch = notch
+    if (notch != null) {
+      notch.addBoxTo(path, RectF(projection.x, projection.y, projection.x + projection.width, projection.y + projection.height))
+    } else {
+      projection.applyToPath(path)
+    }
 
     maskOffset.set(
       projection.x,

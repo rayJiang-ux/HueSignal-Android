@@ -16,11 +16,13 @@ import android.text.PrecomputedText
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.StaticLayout
 import android.text.TextDirectionHeuristic
 import android.text.TextDirectionHeuristics
 import android.text.TextUtils
 import android.text.method.TransformationMethod
 import android.text.style.CharacterStyle
+import android.text.style.LeadingMarginSpan
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -43,6 +45,7 @@ import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor
 import java.lang.ref.WeakReference
 import java.text.BreakIterator
 import java.util.concurrent.Executor
+import kotlin.math.ceil
 
 /**
  * A TextView that renders Signal emoji, mentions and spoilers, and ellipsizes styled text itself (with optional
@@ -106,6 +109,7 @@ open class EmojiTextView @JvmOverloads constructor(
   private var displayOutdated = false
   private var lastLineFit: LineFitInputs? = null
   private var suppressRequestLayout = false
+  private var notch: Notch? = null
 
   private val asyncExecutor: Executor = SerialMonoLifoExecutor(SignalExecutors.UNBOUNDED)
   private var asyncTaskNumber = 0
@@ -259,6 +263,7 @@ open class EmojiTextView @JvmOverloads constructor(
     requestedTransformationMethod = transformationMethod
     requestedWithSystemEmoji = useSystemEmoji()
     sourceText = prepared
+    notch = null
 
     onDisplayInputsChanged()
     showLengthLimitedTextIfOutdated()
@@ -334,7 +339,7 @@ open class EmojiTextView @JvmOverloads constructor(
     val source = sourceText ?: return
     if (displayOutdated) {
       displayOutdated = false
-      showText(lengthLimitedText(source))
+      showText(wrappedAroundNotch(lengthLimitedText(source)))
     }
   }
 
@@ -442,6 +447,101 @@ open class EmojiTextView @JvmOverloads constructor(
 
   // endregion
 
+  // region Hue: wrapping around a notch
+
+  /**
+   * Space in a top corner that the text stays out of.
+   *
+   * @param lineEnds Where the lines beside the notch end. The character before each is whitespace.
+   */
+  private data class Notch(val lineEnds: List<Int>, val width: Int, val atStart: Boolean)
+
+  /**
+   * Keeps the text out of a top corner. A platform text view can't do this at the end of a line, so the lines beside
+   * the notch are broken by hand: the space at the end of each is shown as a line break. Has to be called again after
+   * the text or the available width changes.
+   *
+   * @param maxTextWidth The width of the lines below the notch.
+   * @param notchHeight  Measured from the top of the text.
+   * @param atStart      Whether the notch is where lines start, rather than where they end.
+   * @return false if the text doesn't suit it, usually because it ends beside the notch. It then shows as normal.
+   */
+  fun wrapAroundNotch(maxTextWidth: Int, notchWidth: Int, notchHeight: Int, atStart: Boolean): Boolean {
+    val lineEnds = findLineEndsBesideNotch(maxTextWidth - notchWidth, notchHeight)
+    setNotch(lineEnds?.let { Notch(it, notchWidth, atStart) })
+    return lineEnds != null
+  }
+
+  fun clearNotch() {
+    setNotch(null)
+  }
+
+  private fun setNotch(notch: Notch?) {
+    if (this.notch != notch) {
+      this.notch = notch
+      onDisplayInputsChanged()
+      showLengthLimitedTextIfOutdated()
+    }
+  }
+
+  private fun findLineEndsBesideNotch(width: Int, notchHeight: Int): List<Int>? {
+    val text = lengthLimitedText(sourceText ?: return null)
+    val isRtl = textDirection.isRtl(text, 0, text.length)
+    if (width <= 0 || text.isBlank() || isJumbomoji || hasLineLimit() || isRtl != (layoutDirection == LAYOUT_DIRECTION_RTL)) {
+      return null
+    }
+
+    val narrowLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+      .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+      .setIncludePad(includeFontPadding)
+      .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+      .setTextDirection(textDirection)
+      .apply { if (Build.VERSION.SDK_INT >= 28) setUseLineSpacingFromFallbacks(true) }
+      .build()
+
+    val firstLineBelow = (1 until narrowLayout.lineCount).firstOrNull { narrowLayout.getLineTop(it) >= notchHeight } ?: return null
+    val lineEnds = (0 until firstLineBelow).map { narrowLayout.getLineEnd(it) }
+
+    return lineEnds.takeIf { ends ->
+      ends.all { text[it - 1].isWhitespace() } && text.subSequence(ends.last(), text.length).isNotBlank()
+    }
+  }
+
+  private fun wrappedAroundNotch(text: CharSequence): CharSequence {
+    val notch = notch ?: return text
+    val wrapped = SpannableStringBuilder(text)
+
+    // One character for another, so that links, mentions and styles stay where they are
+    notch.lineEnds.forEach { end ->
+      if (wrapped[end - 1] != '\n') {
+        wrapped.replace(end - 1, end, "\n")
+      }
+    }
+
+    if (notch.atStart) {
+      wrapped.setSpan(LeadingMarginSpan.Standard(notch.width), 0, notch.lineEnds.last(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    return wrapped
+  }
+
+  /** The longest line, or the longest line beside the notch together with the notch. */
+  @SuppressLint("WrongCall")
+  private fun fitToNotch(notch: Notch, widthSpec: Int, heightMeasureSpec: Int) {
+    val layout = layout ?: return
+    val longestLine = (0 until layout.lineCount).maxOf { line ->
+      layout.getLineWidth(line) + if (!notch.atStart && line < notch.lineEnds.size) notch.width else 0
+    }
+
+    val desiredWidth = ceil(longestLine).toInt() + 1 + compoundPaddingLeft + compoundPaddingRight
+    val width = if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) desiredWidth else minOf(desiredWidth, MeasureSpec.getSize(widthSpec))
+    if (measuredWidth != width) {
+      super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
+    }
+  }
+
+  // endregion
+
   // region Measuring
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -459,7 +559,10 @@ open class EmojiTextView @JvmOverloads constructor(
     val widthSpec = applyLetterSpacingWidthFix(widthMeasureSpec)
     super.onMeasure(widthSpec, heightMeasureSpec)
 
-    if (shrinkWrap && MeasureSpec.getMode(widthSpec) == MeasureSpec.AT_MOST) {
+    val notch = notch
+    if (notch != null && MeasureSpec.getMode(widthSpec) != MeasureSpec.EXACTLY) {
+      fitToNotch(notch, widthSpec, heightMeasureSpec)
+    } else if (shrinkWrap && MeasureSpec.getMode(widthSpec) == MeasureSpec.AT_MOST) {
       shrinkToLongestLine(widthSpec, heightMeasureSpec)
     }
 

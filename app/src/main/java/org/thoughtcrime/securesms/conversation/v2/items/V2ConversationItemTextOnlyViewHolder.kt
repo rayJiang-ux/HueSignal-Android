@@ -23,7 +23,10 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
 import androidx.core.view.marginStart
 import androidx.core.view.updateLayoutParams
@@ -86,8 +89,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     private const val LARGE_BODY_MAX_LENGTH = 60
     private const val LARGE_BODY_SCALE = 1.6f
 
-    /** Hue: a message longer than this is high enough to have its reactions below each other. */
-    private const val STACKED_REACTIONS_MIN_LENGTH = 60
+    /** Hue: with less room than this beside a notch, there would be a word or less on a line. */
+    private val MIN_WIDTH_BESIDE_NOTCH = 90.dp
 
     private const val LARGE_FOOTER_COLOR = 0xFF5D5966.toInt()
 
@@ -157,6 +160,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   }
 
   init {
+    // Hue: first, because the footer goes by how the text is wrapped
+    binding.root.addOnMeasureListener(reactionMeasureListener)
     binding.root.addOnMeasureListener(footerDelegate)
     binding.bodyWrapper.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
       val wrapperHeight = bottom - top
@@ -501,11 +506,93 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     }
   }
 
-  /** Hue: the reactions go beside the message, so it gets narrower if there is no room for them. */
-  private fun presentBodyMargin() {
+  /**
+   * Hue: the reactions go in a notch in the message's top corner, towards the middle of the screen. If the text is too
+   * short to go around them, they go beside the message instead.
+   */
+  private fun arrangeReactions(rowWidth: Int) {
     val reactionsWidth = binding.reactions.widthBesideMessage
-    val margin = maxOf(if (isLarge) 16.dp else 48.dp, if (reactionsWidth > 0) reactionsWidth + 16.dp else 0)
+    val margin = if (isLarge) 16.dp else 48.dp
 
+    if (reactionsWidth == 0) {
+      binding.body.clearNotch()
+      setNotch(null)
+      setBodyMargin(margin)
+      return
+    }
+
+    val gap = context.resources.getDimensionPixelSize(R.dimen.hue_message_box_gap)
+    val padding = context.resources.getDimensionPixelSize(R.dimen.message_bubble_horizontal_padding)
+    val topPadding = context.resources.getDimensionPixelSize(R.dimen.message_bubble_top_padding)
+    val notchHeight = binding.reactions.measuredHeight + gap
+
+    val otherMargin = when {
+      binding.isIncoming -> if (binding.senderPhoto?.isGone != false) 16.dp else 48.dp
+      else -> if (binding.alert?.isVisible == true) 48.dp else 16.dp
+    }
+    val maxTextWidth = rowWidth - margin - otherMargin - 2 * padding
+
+    val nameView = binding.senderNameWithLabel?.takeIf { it.isVisible }
+    val textTop = if (nameView != null) {
+      nameView.measure(
+        View.MeasureSpec.makeMeasureSpec(maxOf(0, maxTextWidth + 2 * padding - reactionsWidth), View.MeasureSpec.AT_MOST),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+      )
+      topPadding + nameView.measuredHeight + 1.dp
+    } else {
+      topPadding
+    }
+
+    val isNotched = !conversationMessage.messageRecord.hasNoBubble(context) &&
+      maxTextWidth - reactionsWidth >= MIN_WIDTH_BESIDE_NOTCH &&
+      binding.body.wrapAroundNotch(
+        maxTextWidth = maxTextWidth,
+        notchWidth = reactionsWidth,
+        notchHeight = notchHeight + 4.dp - textTop,
+        atStart = !binding.isIncoming
+      )
+
+    if (isNotched) {
+      val radius = context.resources.getDimension(R.dimen.message_corner_radius)
+      setNotch(HueBoxNotch(reactionsWidth.toFloat(), notchHeight.toFloat(), radius, gap.toFloat(), onLeft = binding.isIncoming != ViewUtil.isLtr(context)))
+      setBodyMargin(margin)
+    } else {
+      binding.body.clearNotch()
+      setNotch(null)
+      setBodyMargin(maxOf(margin, reactionsWidth + 16.dp))
+    }
+  }
+
+  private fun setNotch(notch: HueBoxNotch?) {
+    bodyBubbleDrawable.notch = notch
+
+    val nameView = binding.senderNameWithLabel
+    val nameMargin = notch?.width?.toInt() ?: 0
+    if (nameView != null && nameView.marginEnd != nameMargin) {
+      nameView.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = nameMargin }
+    }
+
+    val message = binding.bodyWrapper.id
+    val unset = ConstraintLayout.LayoutParams.UNSET
+    val params = binding.reactions.layoutParams as ConstraintLayout.LayoutParams
+    if (binding.isIncoming) {
+      val startToEnd = if (notch == null) message else unset
+      if (params.startToEnd != startToEnd) {
+        params.startToEnd = startToEnd
+        params.endToEnd = if (notch == null) unset else message
+        binding.reactions.layoutParams = params
+      }
+    } else {
+      val endToStart = if (notch == null) message else unset
+      if (params.endToStart != endToStart) {
+        params.endToStart = endToStart
+        params.startToStart = if (notch == null) unset else message
+        binding.reactions.layoutParams = params
+      }
+    }
+  }
+
+  private fun setBodyMargin(margin: Int) {
     if (binding.isIncoming) {
       if (binding.bodyWrapper.marginEnd != margin) {
         binding.bodyWrapper.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = margin }
@@ -763,13 +850,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private fun presentReactions() {
     if (conversationMessage.messageRecord.reactions.isEmpty()) {
       binding.reactions.clear()
-      binding.root.removeOnMeasureListener(reactionMeasureListener)
     } else {
-      binding.reactions.setReactions(
-        conversationMessage.messageRecord.reactions,
-        conversationMessage.getDisplayBody(context).length > STACKED_REACTIONS_MIN_LENGTH
-      )
-      binding.root.addOnMeasureListener(reactionMeasureListener)
+      binding.reactions.setReactions(conversationMessage.messageRecord.reactions, false)
       binding.reactions.setOnClickListener {
         if (conversationContext.selectedItems.isEmpty()) {
           conversationContext.clickListener
@@ -783,8 +865,6 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
         }
       }
     }
-
-    presentBodyMargin()
   }
 
   private fun presentFooterBackground() {
@@ -959,7 +1039,11 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   }
 
   private inner class ReactionMeasureListener : V2ConversationItemLayout.OnMeasureListener {
-    override fun onPreMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = Unit
+    override fun onPreMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      if (this@V2ConversationItemTextOnlyViewHolder::conversationMessage.isInitialized) {
+        arrangeReactions(View.MeasureSpec.getSize(widthMeasureSpec))
+      }
+    }
 
     override fun onPostMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int): Boolean {
       return binding.reactions.setBubbleWidth(binding.bodyWrapper.measuredWidth)

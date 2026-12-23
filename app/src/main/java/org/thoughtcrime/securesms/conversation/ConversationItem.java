@@ -198,6 +198,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   /** Hue: a message longer than this is high enough to have its reactions below each other. */
   private static final int HUE_STACKED_REACTIONS_MIN_LENGTH = 60;
 
+  /** Hue: a new row has no width yet, and on an unfolded phone the conversation is narrower than the screen. */
+  private static int lastRowWidth;
+
   private static final String TAG = Log.tag(ConversationItem.class);
 
   private static final int MAX_MEASURE_CALLS         = 3;
@@ -598,6 +601,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     if (isInEditMode()) {
       return;
     }
+
+    lastRowWidth = getMeasuredWidth();
 
     boolean needsMeasure = false;
 
@@ -2415,7 +2420,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       return null;
     }
 
-    int rowWidth    = getMeasuredWidth() > 0 ? getMeasuredWidth() : getResources().getDisplayMetrics().widthPixels;
+    int rowWidth    = getMeasuredWidth() > 0 ? getMeasuredWidth() : lastRowWidth > 0 ? lastRowWidth : getResources().getDisplayMetrics().widthPixels;
     int photoWidth  = readDimen(R.dimen.hue_photo_beside_text_width);
     int columnWidth = getMaxBubbleWidth(rowWidth) - photoWidth - readDimen(R.dimen.hue_message_box_gap) - 2 * readDimen(R.dimen.message_bubble_horizontal_padding);
     if (columnWidth < readDimen(R.dimen.hue_text_beside_photo_min_width)) {
