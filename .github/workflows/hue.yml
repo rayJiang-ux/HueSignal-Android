@@ -48,6 +48,7 @@ jobs:
         run: ./gradlew :Signal-Android:assembleGithubProdRelease --no-configuration-cache --stacktrace
 
       - name: Sign
+        timeout-minutes: 3 # Takes seconds, unless the runner hangs
         env:
           SIGNING_KEY: ${{ secrets.HUE_SIGNING_KEY }}
         run: |
