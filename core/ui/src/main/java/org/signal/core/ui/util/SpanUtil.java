@@ -22,16 +22,17 @@ import android.text.style.ClickableSpan;
 import android.text.style.DynamicDrawableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
+import android.text.style.MetricAffectingSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TextAppearanceSpan;
-import android.text.style.TypefaceSpan;
 import android.text.style.URLSpan;
 import android.text.style.UnderlineSpan;
 import android.view.View;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.annotation.StringRes;
 import androidx.annotation.StyleRes;
 import androidx.core.content.ContextCompat;
@@ -45,9 +46,6 @@ public final class SpanUtil {
 
   public static final String SPAN_PLACE_HOLDER = "<<<SPAN>>>";
 
-  private final static Typeface MEDIUM_BOLD_TYPEFACE = Typeface.create("sans-serif-medium", Typeface.BOLD);
-  private final static Typeface BOLD_TYPEFACE        = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-  private final static Typeface LIGHT_TYPEFACE       = Typeface.create("sans-serif", Typeface.NORMAL);
 
   public static CharSequence center(@NonNull CharSequence sequence) {
     SpannableString spannable = new SpannableString(sequence);
@@ -306,26 +304,35 @@ public final class SpanUtil {
   }
 
   public static CharacterStyle getMediumBoldSpan() {
-    if (Build.VERSION.SDK_INT >= 28) {
-      return new TypefaceSpan(MEDIUM_BOLD_TYPEFACE);
-    } else {
-      return new StyleSpan(Typeface.BOLD);
-    }
+    return new StyleSpan(Typeface.BOLD);
   }
 
+  // Hue: the next two change the weight of the view's own typeface, instead of switching to the phone's
+
   public static CharacterStyle getBoldSpan() {
-    if (Build.VERSION.SDK_INT >= 28) {
-      return new TypefaceSpan(BOLD_TYPEFACE);
-    } else {
-      return new StyleSpan(Typeface.BOLD);
-    }
+    return Build.VERSION.SDK_INT >= 28 ? new WeightSpan(500) : new StyleSpan(Typeface.BOLD);
   }
 
   public static CharacterStyle getNormalSpan() {
-    if (Build.VERSION.SDK_INT >= 28) {
-      return new TypefaceSpan(LIGHT_TYPEFACE);
-    } else {
-      return new StyleSpan(Typeface.NORMAL);
+    return Build.VERSION.SDK_INT >= 28 ? new WeightSpan(400) : new StyleSpan(Typeface.NORMAL);
+  }
+
+  @RequiresApi(28)
+  private static final class WeightSpan extends MetricAffectingSpan {
+    private final int weight;
+
+    private WeightSpan(int weight) {
+      this.weight = weight;
+    }
+
+    @Override
+    public void updateDrawState(@NonNull TextPaint paint) {
+      updateMeasureState(paint);
+    }
+
+    @Override
+    public void updateMeasureState(@NonNull TextPaint paint) {
+      paint.setTypeface(Typeface.create(paint.getTypeface(), weight, false));
     }
   }
 }

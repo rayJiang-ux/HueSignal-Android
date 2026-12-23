@@ -12,6 +12,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:text="@string/safety_number_change_dialog__the_following_people_may_have_reinstalled_or_changed_devices" />
 
     <androidx.recyclerview.widget.RecyclerView

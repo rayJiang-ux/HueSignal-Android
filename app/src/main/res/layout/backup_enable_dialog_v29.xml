@@ -128,6 +128,7 @@
                 android:id="@+id/confirmation_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/hue"
                 android:text="@string/backup_enable_dialog__i_have_written_down_this_passphrase"
                 android:textSize="12sp" />
         </LinearLayout>

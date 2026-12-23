@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -180,7 +181,7 @@ object ContactSearchModels {
             Text(
               text = letter,
               color = colorResource(R.color.signal_text_primary),
-              fontFamily = FontFamily.SansSerif,
+              fontFamily = FontFamily(Font(CoreUiR.font.hue_medium, FontWeight.Medium)),
               fontWeight = FontWeight.Medium,
               fontSize = 16.sp,
               modifier = Modifier

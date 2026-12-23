@@ -8,6 +8,7 @@
     <TextView android:id="@+id/fastscroller_bubble"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
+              android:fontFamily="@font/hue"
               android:background="@drawable/recycler_view_fast_scroller_bubble"
               android:gravity="center"
               android:textColor="@color/white"

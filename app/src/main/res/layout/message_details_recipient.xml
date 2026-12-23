@@ -63,6 +63,7 @@
             android:id="@+id/message_details_recipient_error_description"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:textColor="#FFF44336"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"

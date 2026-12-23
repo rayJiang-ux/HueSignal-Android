@@ -10,6 +10,7 @@
       android:id="@+id/debug_log_warning_banner"
       android:layout_width="0dp"
       android:layout_height="wrap_content"
+      android:fontFamily="@font/hue"
       android:padding="8dp"
       android:text="@string/SubmitDebugLogActivity_your_log_will_be_posted_online"
       android:textColor="@color/core_black"

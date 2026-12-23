@@ -26,6 +26,7 @@
             android:id="@android:id/empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:fontFamily="@font/hue"
             android:layout_marginTop="15dp"
             android:gravity="center|center_vertical"
             android:text="@string/contact_selection_group_activity__finding_contacts"

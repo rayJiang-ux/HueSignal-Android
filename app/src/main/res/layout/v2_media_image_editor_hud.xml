@@ -347,6 +347,7 @@
             android:id="@+id/image_editor_hud_blur_help_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:gravity="center"
             android:padding="14dp"
             android:shadowColor="@color/black"
@@ -359,6 +360,7 @@
             android:id="@+id/image_editor_hud_blur_toast"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:layout_marginBottom="15dp"
             android:background="@drawable/scribble_toast_background"
             android:padding="16dp"
@@ -390,6 +392,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/hue"
                 android:layout_marginEnd="6dp"
                 android:text="@string/ImageEditorHud_blur_faces"
                 android:textColor="@color/core_white" />

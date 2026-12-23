@@ -60,7 +60,7 @@ public final class GroupDescriptionUtil {
 
         @Override
         public void updateDrawState(@NonNull TextPaint ds) {
-          ds.setTypeface(Typeface.DEFAULT_BOLD);
+          ds.setTypeface(Typeface.create(ds.getTypeface(), Typeface.BOLD));
         }
       };
 

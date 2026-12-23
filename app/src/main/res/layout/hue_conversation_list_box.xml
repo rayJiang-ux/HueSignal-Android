@@ -151,6 +151,7 @@
         android:id="@+id/conversation_list_item_date"
         android:layout_width="1dp"
         android:layout_height="1dp"
+        android:fontFamily="@font/hue"
         android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -159,6 +160,7 @@
         android:id="@+id/conversation_list_item_archived"
         android:layout_width="1dp"
         android:layout_height="1dp"
+        android:fontFamily="@font/hue"
         android:alpha="0"
         android:importantForAccessibility="no"
         android:visibility="gone"

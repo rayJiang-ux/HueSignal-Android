@@ -22,7 +22,7 @@
       android:layout_marginBottom="10dp"
       android:text="@string/DecryptionFailedDialog_chat_session_refreshed"
       style="@style/Signal.Text.Headline"
-      android:fontFamily="sans-serif-medium"
+      android:fontFamily="@font/hue_medium"
       android:textSize="20sp"/>
 
   <TextView

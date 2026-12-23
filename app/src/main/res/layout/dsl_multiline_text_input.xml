@@ -17,6 +17,7 @@
             android:id="@+id/input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:paddingEnd="48dp"
             android:gravity="top"
             android:minLines="3"

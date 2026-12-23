@@ -145,6 +145,7 @@
         android:id="@+id/admin_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:text="@string/GroupRecipientListItem_admin"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"

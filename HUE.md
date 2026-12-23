@@ -35,7 +35,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `ShrinkWrapLinearLayout.kt`: `BoxWidth` widens text messages in steps so that they line up
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
 - `strings.xml`: the message field says "Squiggle message". Translations still say Signal
-- `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as small boxes
+- `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as boxes beside the message. The message reserves their width in `presentBodyMargin` (text) and `setHueReactionMargins` (all others)
+- `core/ui` `text_styles.xml`, `SpanUtil.java` and `fontFamily` in the layouts: the typeface everywhere the phone's own used to show, such as names, dates and bold parts of a line
 - `AppSettingsScreen.kt`: the profile is a colour block
 - Splash, notification and in-app logos use the three blocks
 - `SignalTheme.kt`, `material3_colors*.xml`, `text_styles.xml`: black and white scheme and the typeface. The copies of `text_styles.xml` in `values-v21` and `values-v28` replace those styles on newer phones, so the typeface has to be in all three
@@ -47,7 +48,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Every message is a box with the same rounded corners and the same space around it, also when one person sends several
 - The top bar of a chat is a box for each part: back, name, and buttons. The message field and its button are boxes too
 - Message boxes are 120dp, 240dp or full width, so they line up. Names above messages are black or white, not a colour per person
-- A photo and its text are two boxes side by side. The text goes below the photo if it is too long for that, and also with albums and looping videos. A reply's name and quote are a box above the photo. The play button and the waveform of a voice message are two boxes as well, unless it has text or a reply with it. Reactions are small boxes below the message: black for yours, white for theirs
+- A photo and its text are two boxes side by side. The text goes below the photo if it is too long for that, and also with albums and looping videos. A reply's name and quote are a box above the photo. The play button and the waveform of a voice message are two boxes as well, unless it has text or a reply with it. Each reaction is a box beside the message, which wraps its text sooner to leave room. Several reactions stand side by side at a short message and below each other at a long one, a photo or a voice message. Yours is black (white in dark mode), theirs is like their messages
 - The newest message is large, bold and full width if someone else sent it, it is text only and it is at most 60 characters
 - In dark mode the background is a deep shade of the chat's colour, the boxes on it a lighter shade of the same, your bubbles the bright colour, and the large newest message white
 - Pinned chats (up to Signal's limit of four) are colour boxes at the top of the list and keep their place. Unread chats are boxes below them, newest first, and go back to being normal rows once read. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
@@ -60,7 +61,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 
 ## Not done yet
 
-- The Bento drawing has reactions beside the message. They are below it, because wide messages leave no room
+- When a message other than plain text is held down, its reactions are hidden until the menu closes
 - A voice message shows as text in its box
 - In light mode the phone's own status bar icons stay dark, also over the dark green and purple chats
 - Upstream is moving the chat list to Compose (`chatlist/`, a Labs switch for now). The boxes have to be rebuilt there when it becomes the default

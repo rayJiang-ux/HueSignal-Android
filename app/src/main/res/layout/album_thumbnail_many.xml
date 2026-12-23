@@ -50,6 +50,7 @@
         <TextView
             android:id="@+id/album_cell_overflow_text"
             android:layout_height="match_parent"
+            android:fontFamily="@font/hue"
             android:layout_width="match_parent"
             android:gravity="center"
             android:textSize="28dp"

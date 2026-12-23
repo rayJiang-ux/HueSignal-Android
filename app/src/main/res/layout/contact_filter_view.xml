@@ -27,7 +27,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/hue"
                 android:gravity="center_vertical"
                 android:hint="@string/RecipientSearchBar__search_name_or_number"
                 android:inputType="textPersonName"

@@ -25,6 +25,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.marginEnd
+import androidx.core.view.marginStart
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.RecyclerView
@@ -84,6 +85,10 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     /** Hue: the newest message is large and bold if it is someone else's and no longer than this. */
     private const val LARGE_BODY_MAX_LENGTH = 60
     private const val LARGE_BODY_SCALE = 1.6f
+
+    /** Hue: a message longer than this is high enough to have its reactions below each other. */
+    private const val STACKED_REACTIONS_MIN_LENGTH = 60
+
     private const val LARGE_FOOTER_COLOR = 0xFF5D5966.toInt()
 
     private val footerCorners = Projection.Corners(18f.dp)
@@ -494,11 +499,19 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       isLarge -> ShrinkWrapLinearLayout.BoxWidth.FULL
       else -> ShrinkWrapLinearLayout.BoxWidth.STEPS
     }
+  }
+
+  /** Hue: the reactions go beside the message, so it gets narrower if there is no room for them. */
+  private fun presentBodyMargin() {
+    val reactionsWidth = binding.reactions.widthBesideMessage
+    val margin = maxOf(if (isLarge) 16.dp else 48.dp, if (reactionsWidth > 0) reactionsWidth + 16.dp else 0)
+
     if (binding.isIncoming) {
-      val endMargin = if (isLarge) 16.dp else 48.dp
-      if (binding.bodyWrapper.marginEnd != endMargin) {
-        binding.bodyWrapper.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = endMargin }
+      if (binding.bodyWrapper.marginEnd != margin) {
+        binding.bodyWrapper.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = margin }
       }
+    } else if (binding.bodyWrapper.marginStart != margin) {
+      binding.bodyWrapper.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = margin }
     }
   }
 
@@ -574,7 +587,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     }
 
     override fun updateDrawState(ds: TextPaint) {
-      ds.typeface = Typeface.DEFAULT_BOLD
+      ds.typeface = Typeface.create(ds.typeface, Typeface.BOLD)
     }
   }
 
@@ -752,7 +765,10 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       binding.reactions.clear()
       binding.root.removeOnMeasureListener(reactionMeasureListener)
     } else {
-      binding.reactions.setReactions(conversationMessage.messageRecord.reactions)
+      binding.reactions.setReactions(
+        conversationMessage.messageRecord.reactions,
+        conversationMessage.getDisplayBody(context).length > STACKED_REACTIONS_MIN_LENGTH
+      )
       binding.root.addOnMeasureListener(reactionMeasureListener)
       binding.reactions.setOnClickListener {
         if (conversationContext.selectedItems.isEmpty()) {
@@ -767,6 +783,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
         }
       }
     }
+
+    presentBodyMargin()
   }
 
   private fun presentFooterBackground() {

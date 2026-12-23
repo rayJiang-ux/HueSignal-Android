@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
         style="@style/TextAppearance.Signal.Body1"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/hue_medium"
         android:text="@string/ProxyBottomSheetFragment_proxy_server"
         android:gravity="center"
         app:layout_constraintTop_toBottomOf="@id/proxy_sheet_avatar"/>

@@ -60,6 +60,7 @@
         android:id="@+id/duration_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:layout_marginTop="12dp"
         android:paddingHorizontal="16dp"
         android:text="@string/TimeDurationPickerDialog_minimum_duration_warning"

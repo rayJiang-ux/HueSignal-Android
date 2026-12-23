@@ -16,7 +16,7 @@
         android:gravity="center"
         android:text="@string/KbsReminderDialog__enter_your_signal_pin"
         style="@style/Signal.Text.Body"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/hue_medium"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -38,6 +38,7 @@
         android:id="@+id/pin_status"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:gravity="center"
         android:textColor="@color/core_red"
         app:layout_constraintTop_toBottomOf="@id/pin"

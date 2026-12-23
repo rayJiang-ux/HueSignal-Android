@@ -17,6 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:text="@string/backup_enable_dialog__backups_will_be_saved_to_external_storage_and_encrypted_with_the_passphrase_below_you_must_have_this_passphrase_in_order_to_restore_a_backup"
             android:textSize="12sp" />
 
@@ -106,6 +107,7 @@
                 android:id="@+id/confirmation_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/hue"
                 android:text="@string/backup_enable_dialog__i_have_written_down_this_passphrase"
                 android:textSize="12sp" />
         </LinearLayout>

@@ -94,6 +94,7 @@
         android:id="@+id/typing_count"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/conversation_item_avatar_size"
+        android:fontFamily="@font/hue"
         android:layout_marginStart="16dp"
         android:background="@drawable/tintable_pill_bg"
         android:gravity="center"

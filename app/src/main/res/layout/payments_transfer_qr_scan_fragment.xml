@@ -56,6 +56,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/hue"
                     android:text="@string/PaymentsTransferQrScanFragment__scan_the_address_qr_code_of_the_payee"
                     android:textColor="?android:textColorSecondary" />
 

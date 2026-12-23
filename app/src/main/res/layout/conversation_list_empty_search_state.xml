@@ -4,5 +4,6 @@
     android:id="@+id/search_no_results"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fontFamily="@font/hue"
     android:gravity="center"
     tools:text="@string/SearchFragment_no_results" />

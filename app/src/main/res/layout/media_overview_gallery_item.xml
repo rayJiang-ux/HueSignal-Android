@@ -19,6 +19,7 @@
         android:id="@+id/image_file_size"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:layout_gravity="end|bottom"
         android:layout_margin="4dp"
         android:background="@drawable/media_overview_size_pill_background"

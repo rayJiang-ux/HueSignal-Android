@@ -30,8 +30,8 @@ import java.util.Map;
 
 public class ReactionsConversationView extends LinearLayout {
 
-  // Normally 6dp, but we have 1dp left+right margin on the pills themselves
-  private static final int OUTER_MARGIN = 0; // Hue: lines up with the edge of the message
+  // Hue: the boxes sit beside the message, with the same space between all of them
+  private final int gap = getResources().getDimensionPixelSize(R.dimen.hue_message_box_gap);
 
   private boolean              outgoing;
   private List<ReactionRecord> records;
@@ -87,24 +87,10 @@ public class ReactionsConversationView extends LinearLayout {
         pill.setVisibility(bubbleWidth == 0 ? INVISIBLE : VISIBLE);
       }
 
-      measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-
-      int railWidth = getMeasuredWidth();
-
-      if (railWidth < (bubbleWidth - OUTER_MARGIN)) {
-        int margin = (bubbleWidth - railWidth - OUTER_MARGIN);
-
-        if (outgoing) {
-          setEndMargin(margin);
-        } else {
-          setStartMargin(margin);
-        }
+      if (outgoing) {
+        setEndMargin(gap);
       } else {
-        if (outgoing) {
-          setEndMargin(OUTER_MARGIN);
-        } else {
-          setStartMargin(OUTER_MARGIN);
-        }
+        setStartMargin(gap);
       }
 
       if (!isInLayout()) {
@@ -117,7 +103,26 @@ public class ReactionsConversationView extends LinearLayout {
     }
   }
 
-  public boolean setReactions(@NonNull List<ReactionRecord> records) {
+  /** Hue: the space that the message has to leave for the reactions. */
+  public int getWidthBesideMessage() {
+    if (getChildCount() == 0) {
+      return 0;
+    }
+
+    measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+    return getMeasuredWidth() + gap;
+  }
+
+  /**
+   * @param stacked Hue: whether several reactions go below each other, which keeps more space for the message.
+   */
+  public boolean setReactions(@NonNull List<ReactionRecord> records, boolean stacked) {
+    int orientation = stacked ? VERTICAL : HORIZONTAL;
+    if (getOrientation() != orientation) {
+      setOrientation(orientation);
+      this.records.clear();
+    }
+
     if (records.equals(this.records)) {
       return false;
     }
@@ -132,6 +137,14 @@ public class ReactionsConversationView extends LinearLayout {
 
     for (Reaction reaction : reactions) {
       View pill = buildPill(getContext(), this, reaction);
+      if (getChildCount() > 0) {
+        MarginLayoutParams params = (MarginLayoutParams) pill.getLayoutParams();
+        if (stacked) {
+          params.topMargin = gap;
+        } else {
+          params.setMarginStart(gap);
+        }
+      }
       addView(pill);
     }
 

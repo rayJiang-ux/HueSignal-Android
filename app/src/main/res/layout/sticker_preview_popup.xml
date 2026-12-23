@@ -18,6 +18,7 @@
             android:id="@+id/sticker_popup_emoji"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:padding="8dp"
             android:gravity="center"
             android:maxLines="1"

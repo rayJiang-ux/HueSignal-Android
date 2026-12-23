@@ -26,6 +26,7 @@
         android:id="@+id/link_share"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/hue"
         android:gravity="center"
         android:text="@string/TextStoryPostLinkEntryFragment__share_a_link_with_viewers_of_your_story"
         android:textColor="@color/core_grey_45"

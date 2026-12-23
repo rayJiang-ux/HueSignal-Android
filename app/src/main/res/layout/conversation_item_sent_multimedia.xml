@@ -283,9 +283,8 @@
         android:id="@+id/reactions_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/body_bubble"
-        android:layout_alignEnd="@id/body_bubble"
-        android:layout_marginTop="@dimen/hue_message_box_gap"
+        android:layout_alignTop="@id/body_bubble"
+        android:layout_toStartOf="@id/body_bubble"
         android:orientation="horizontal"
         app:rcv_outgoing="true" />
 

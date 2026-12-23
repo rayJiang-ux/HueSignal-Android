@@ -36,6 +36,8 @@
     <dimen name="hue_text_beside_photo_min_width">90dp</dimen>
     <!-- The margins around the text, and the time below it -->
     <dimen name="hue_text_beside_photo_extra_height">56dp</dimen>
+    <!-- As high as a message of one line -->
+    <dimen name="hue_reaction_box_size">46dp</dimen>
     <dimen name="hue_photo_header_padding">8dp</dimen>
     <dimen name="hue_play_box_inset">5dp</dimen>
     <dimen name="hue_play_control_size">48dp</dimen>

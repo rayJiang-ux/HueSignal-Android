@@ -6,6 +6,7 @@
     android:id="@+id/input"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:fontFamily="@font/hue"
     android:paddingTop="7dp"
     android:paddingBottom="16dp"
     android:paddingStart="16dp"

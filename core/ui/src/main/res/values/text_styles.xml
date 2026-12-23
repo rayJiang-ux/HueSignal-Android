@@ -139,12 +139,17 @@
     </style>
 
     <style name="TextAppearance.Signal.Title1" parent="@style/TextAppearance.AppCompat.Title">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">28sp</item>
         <item name="android:color">@color/signal_colorOnSurface</item>
     </style>
 
-    <style name="TextAppearance.Signal.Title2" parent="@style/TextAppearance.AppCompat.Title" />
+    <style name="TextAppearance.Signal.Title2" parent="@style/TextAppearance.AppCompat.Title">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
+    </style>
 
     <style name="TextAppearance.Signal.Title2.Bold">
         <item name="android:textStyle">bold</item>
@@ -156,11 +161,15 @@
     </style>
 
     <style name="TextAppearance.Signal.Title.InfoCard" parent="">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">18sp</item>
     </style>
 
     <style name="TextAppearance.Signal.Body1" parent="@style/TextAppearance.AppCompat.Body1">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textSize">16sp</item>
     </style>
 
@@ -168,14 +177,17 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
         <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
     </style>
 
     <style name="TextAppearance.Signal.Body2.Bold">
         <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
     </style>
 
     <style name="TextAppearance.Signal.Body1.Bold">
         <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
     </style>
 
     <style name="TextAppearance.Signal.Mono" parent="@style/TextAppearance.AppCompat.Caption">
@@ -184,6 +196,8 @@
     </style>
 
     <style name="TextAppearance.Signal.Caption" parent="@style/TextAppearance.AppCompat.Caption">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
     </style>
 
     <style name="TextAppearance.Signal.Subtitle" parent="TextAppearance.Signal.Caption">
@@ -195,24 +209,34 @@
     </style>
 
     <style name="TextAppearance.Signal.Subtitle2" parent="@style/TextAppearance.MaterialComponents.Subtitle2">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
     </style>
 
     <style name="Signal.Text.MessageRequest.Title" parent="Base.TextAppearance.AppCompat.Title">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/signal_colorOnSurface</item>
     </style>
 
     <style name="Signal.Text.MessageRequest.Subtitle" parent="Base.TextAppearance.AppCompat.Caption">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/signal_colorOnSurfaceVariant</item>
     </style>
 
     <style name="Signal.Text.MessageRequest.Description" parent="Base.TextAppearance.AppCompat.Subhead">
+        <item name="fontFamily">@font/hue</item>
+        <item name="android:fontFamily">@font/hue</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/signal_colorOnSurfaceVariant</item>
     </style>
 
     <style name="Signal.Text.Title" parent="Base.TextAppearance.AppCompat.Title">
+        <item name="fontFamily">@font/hue_medium</item>
+        <item name="android:fontFamily">@font/hue_medium</item>
     </style>
 
     <style name="Signal.Text.Title.Large">

@@ -26,6 +26,7 @@
             android:id="@+id/change_number_pin_differs_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/hue"
             android:layout_marginStart="27dp"
             android:layout_marginTop="12dp"
             android:layout_marginEnd="27dp"

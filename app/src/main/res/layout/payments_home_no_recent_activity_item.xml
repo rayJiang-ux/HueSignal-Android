@@ -4,6 +4,7 @@
     tools:viewBindingIgnore="true"
     android:layout_width="match_parent"
     android:layout_height="160dp"
+    android:fontFamily="@font/hue"
     android:gravity="center"
     android:text="@string/PaymentsHomeFragment__no_recent_activity_yet"
     android:textColor="@color/signal_text_secondary"

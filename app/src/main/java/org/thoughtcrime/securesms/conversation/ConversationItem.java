@@ -195,6 +195,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                                                                       InteractiveConversationElement,
                                                                       InlineVideoCell
 {
+  /** Hue: a message longer than this is high enough to have its reactions below each other. */
+  private static final int HUE_STACKED_REACTIONS_MIN_LENGTH = 60;
+
   private static final String TAG = Log.tag(ConversationItem.class);
 
   private static final int MAX_MEASURE_CALLS         = 3;
@@ -449,6 +452,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     lastFooterWasCollapsed      = false;
 
     setGutterSizes(messageRecord, groupThread);
+    setHueReactionMargins(messageRecord);
     setMessageShape(messageRecord);
     setMediaAttributes(messageRecord, previousMessageRecord, nextMessageRecord, groupThread, hasWallpaper, isMessageRequestAccepted, allowedToPlayInline);
     setHueVoiceMargins();
@@ -2026,6 +2030,41 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     }
   }
 
+  /** Hue: the reactions go beside the message, so it leaves room for them. The arrow on a quoted message goes past them. */
+  private void setHueReactionMargins(@NonNull MessageRecord current) {
+    int reactionsWidth = 0;
+    if (current.getReactions().isEmpty()) {
+      reactionsView.clear();
+    } else {
+      boolean isShortText = !current.isMms() && current.getDisplayBody(context).length() <= HUE_STACKED_REACTIONS_MIN_LENGTH;
+      reactionsView.setReactions(current.getReactions(), !isShortText);
+      reactionsWidth = reactionsView.getWidthBesideMessage();
+    }
+
+    if (isReleaseNotes) {
+      return;
+    }
+
+    int edgeMargin = readDimen(R.dimen.message_bubble_edge_margin);
+    int margin     = Math.max(edgeMargin, reactionsWidth + (reactionsWidth > 0 && conversationMessage.hasBeenQuoted() ? edgeMargin : 0));
+
+    setSideMargin(bodyBubble, current.isOutgoing(), margin);
+
+    if (quotedIndicator != null) {
+      setSideMargin((View) quotedIndicator.getParent(), current.isOutgoing(), -reactionsWidth - ViewUtil.dpToPx(current.isOutgoing() ? 42 : 30));
+    }
+  }
+
+  private static void setSideMargin(@NonNull View view, boolean start, int margin) {
+    ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+    if (start) {
+      params.setMarginStart(margin);
+    } else {
+      params.setMarginEnd(margin);
+    }
+    view.setLayoutParams(params);
+  }
+
   private void setReactions(@NonNull MessageRecord current) {
     bodyBubble.setOnSizeChangedListener(null);
 
@@ -2039,7 +2078,6 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   }
 
   private void setReactionsWithWidth(@NonNull MessageRecord current, int width) {
-    reactionsView.setReactions(current.getReactions());
     reactionsView.setBubbleWidth(width);
     reactionsView.setOnClickListener(v -> {
       if (eventListener == null) return;
@@ -2633,7 +2671,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
       @Override
       public void updateDrawState(@NonNull TextPaint ds) {
-        ds.setTypeface(Typeface.DEFAULT_BOLD);
+        ds.setTypeface(Typeface.create(ds.getTypeface(), Typeface.BOLD));
       }
     };
     span.setSpan(style, 0, span.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);

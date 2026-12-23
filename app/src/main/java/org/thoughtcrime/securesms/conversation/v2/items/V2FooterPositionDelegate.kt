@@ -8,6 +8,8 @@ package org.thoughtcrime.securesms.conversation.v2.items
 import android.view.View
 import android.widget.Space
 import android.widget.TextView
+import androidx.core.view.marginEnd
+import androidx.core.view.marginStart
 import org.signal.core.ui.util.ViewUtil
 import org.signal.core.ui.view.Stub
 import org.signal.core.util.BidiUtil
@@ -99,7 +101,9 @@ class V2FooterPositionDelegate private constructor(
     val maxWidth = if (thumbnailView?.isVisible == true) {
       thumbnailView.get().layoutParams.width
     } else {
-      root.measuredWidth - gutters - (if (alert?.visible == true) alert.measuredWidth else 0)
+      // Hue: with reactions beside it, a message has a wider margin
+      val reactionsMargin = maxOf(0, maxOf(bodyContainer.marginStart, bodyContainer.marginEnd) - 48.dp)
+      root.measuredWidth - gutters - reactionsMargin - (if (alert?.visible == true) alert.measuredWidth else 0)
     }
 
     val lastLineWidth = body.lastLineWidth

@@ -9,7 +9,6 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.util.DimensionUnit
 import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationElement
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.util.hasNoBubble
@@ -32,8 +31,7 @@ object ConversationItemSelection {
       target = target,
       list = list,
       videoBitmap = videoBitmap,
-      drawConversationItem = (!isOutgoing || hasNoBubble),
-      hasReaction = messageRecord.reactions.isNotEmpty()
+      drawConversationItem = (!isOutgoing || hasNoBubble)
     )
   }
 
@@ -41,8 +39,7 @@ object ConversationItemSelection {
     target: InteractiveConversationElement,
     list: RecyclerView,
     videoBitmap: Bitmap?,
-    drawConversationItem: Boolean,
-    hasReaction: Boolean
+    drawConversationItem: Boolean
   ): Bitmap {
     val snapshotStrategy = target.getSnapshotStrategy()
     if (snapshotStrategy != null) {
@@ -52,7 +49,6 @@ object ConversationItemSelection {
     }
 
     val bodyBubble = target.bubbleView
-    val reactionsView = target.reactionsView
 
     val originalScale = bodyBubble.scaleX
     bodyBubble.scaleX = 1.0f
@@ -91,11 +87,8 @@ object ConversationItemSelection {
 
     target.root.destroyAllDrawingCaches()
 
-    var bitmapHeight = bodyBubble.height
-    if (hasReaction) {
-      bitmapHeight += (reactionsView.height + DimensionUnit.DP.toPixels(4f)).toInt()
-    }
-    return createSafeBitmap(bodyBubble.width, bitmapHeight).applyCanvas {
+    // Hue: the reactions are beside the message, so they are not part of its picture
+    return createSafeBitmap(bodyBubble.width, bodyBubble.height).applyCanvas {
       if (drawConversationItem) {
         bodyBubble.draw(this)
       }
@@ -108,13 +101,6 @@ object ConversationItemSelection {
             drawBitmap(scaledVideoBitmap, mp4Projection.x - xTranslation, mp4Projection.y - yTranslation, null)
           }
         }
-      }
-
-      withTranslation(
-        x = reactionsView.x - bodyBubble.x,
-        y = reactionsView.y - bodyBubble.y
-      ) {
-        reactionsView.draw(this)
       }
     }.also {
       mp4Projection?.release()

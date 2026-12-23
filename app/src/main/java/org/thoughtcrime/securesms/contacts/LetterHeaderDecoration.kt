@@ -4,13 +4,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.signal.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
+import org.signal.core.ui.R as CoreUiR
 
 /**
  * ItemDecoration which paints a letter header at the appropriate location above a LetterHeaderItem.
@@ -28,7 +29,7 @@ class LetterHeaderDecoration(private val context: Context, private val hideDecor
     color = ContextCompat.getColor(context, R.color.signal_text_primary)
     isAntiAlias = true
     style = Paint.Style.FILL
-    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    typeface = ResourcesCompat.getFont(context, CoreUiR.font.hue_medium)
     textAlign = Paint.Align.LEFT
     textSize = ViewUtil.spToPx(16f).toFloat()
   }
