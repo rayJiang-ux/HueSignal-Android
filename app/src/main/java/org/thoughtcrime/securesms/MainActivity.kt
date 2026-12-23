@@ -435,7 +435,7 @@ class MainActivity :
       }
 
       val isSplitPane = LocalResources.current.rememberIsSplitPane()
-      val contentLayoutData = rememberListDetailPaneMetrics(listPaddingStart = mainToolbarState.mode.listPaddingStart)
+      val contentLayoutData = rememberMainPaneMetrics(mainToolbarState.mode)
 
       MainContainer {
         val detailLocation by mainNavigationViewModel.detailLocation.collectAsStateWithLifecycle()
@@ -542,6 +542,18 @@ class MainActivity :
   }
 
   /**
+   * Hue: without a rail at its start, the list has the same space around it as the conversation beside it.
+   */
+  @Composable
+  private fun rememberMainPaneMetrics(toolbarMode: MainToolbarMode): ListDetailPaneMetrics {
+    val navigationType = NavigationType.rememberNavigationType()
+
+    return rememberListDetailPaneMetrics(
+      listPaddingStart = if (navigationType == NavigationType.BAR) 12.dp else toolbarMode.listPaddingStart
+    )
+  }
+
+  /**
    * Builds the geometry for the list/detail split and keeps it following the view-model's anchor.
    */
   @Composable
@@ -560,8 +572,9 @@ class MainActivity :
       metrics = contentLayoutData,
       // Searching hides the rail, leaving nothing of the list pane behind once the detail fills the window.
       collapsedListWidth = when {
-        toolbarMode == MainToolbarMode.SEARCH -> 0.dp
-        navigationType == NavigationType.BAR -> 0.dp
+        toolbarMode == MainToolbarMode.SEARCH && navigationType == NavigationType.RAIL -> 0.dp
+        // Hue: nothing of the list is left, so its padding goes too
+        navigationType == NavigationType.BAR -> -contentLayoutData.listPaddingStart
         else -> RAIL_WIDTH
       }
     )
@@ -585,7 +598,7 @@ class MainActivity :
     val megaphone by mainNavigationViewModel.megaphone.collectAsStateWithLifecycle()
 
     val isSplitPane = LocalResources.current.rememberIsSplitPane()
-    val contentLayoutData = rememberListDetailPaneMetrics(listPaddingStart = mainToolbarState.mode.listPaddingStart)
+    val contentLayoutData = rememberMainPaneMetrics(mainToolbarState.mode)
     val navigationType = NavigationType.rememberNavigationType()
 
     val bottomChromeState = remember(mainToolbarState.destination, mainToolbarState.mode, megaphone) {
@@ -599,11 +612,8 @@ class MainActivity :
       )
     }
 
-    val listContainerColor = if (isSplitPane) {
-      SignalTheme.colors.colorSurface1
-    } else {
-      MaterialTheme.colorScheme.surface
-    }
+    // Hue: also beside a conversation, so that the title and the list are one rounded pane
+    val listContainerColor = MaterialTheme.colorScheme.surface
 
     Row(modifier = modifier.fillMaxSize()) {
       if (navigationType == NavigationType.RAIL) {

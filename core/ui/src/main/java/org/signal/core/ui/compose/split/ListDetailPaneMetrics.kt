@@ -64,7 +64,8 @@ data class ListDetailPaneMetrics(
       when {
         !isSplitPane -> maxWidth
         windowSizeClass.isWidthExpanded -> EXPANDED_LIST_PANE_WIDTH
-        else -> (maxWidth - extraPadding) / 2f
+        // Hue: the padding is part of this width, and without it both panes are as wide
+        else -> (maxWidth - extraPadding) / 2f + listPaddingStart
       }
     }
   }

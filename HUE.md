@@ -55,6 +55,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - The list has no "Pinned" or "Chats" headings; the screen's title already says Chats. Three small coloured blocks mark where the boxes end (`HueBoxDivider.kt`)
 - All other chats are normal rows, muted ones too. So are unread chats past the sixth, with a coloured count
 - The bottom menu is three floating boxes, and only the selected tab shows its label
+- On an unfolded phone the list is one black pane with rounded corners, from the title to the menu, with the same space around it as the conversation (`rememberMainPaneMetrics` in `MainActivity.kt`)
 - The top bar is a rounded grey box on every tab, and doesn't change when the list scrolls
 - New chat is a pencil in the top bar
 - Typeface: Bricolage Grotesque

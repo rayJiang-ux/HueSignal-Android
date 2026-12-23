@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -79,6 +80,7 @@ import org.signal.core.ui.compose.Tooltips
 import org.signal.core.ui.compose.circularReveal
 import org.signal.core.ui.compose.statusBarsCompat
 import org.signal.core.ui.compose.theme.SignalTheme
+import org.signal.core.ui.rememberIsSplitPane
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.calls.log.CallLogFilter
@@ -402,7 +404,7 @@ private fun PrimaryToolbar(
     windowInsets = WindowInsets(0, 0, 0, 0),
     modifier = Modifier
       .windowInsetsPadding(WindowInsets.statusBarsCompat)
-      .padding(horizontal = 12.dp, vertical = 6.dp)
+      .padding(horizontal = 12.dp, vertical = if (LocalResources.current.rememberIsSplitPane()) 12.dp else 6.dp)
       .clip(RoundedCornerShape(20.dp))
       .background(SignalTheme.colors.colorSurface2),
     title = {
