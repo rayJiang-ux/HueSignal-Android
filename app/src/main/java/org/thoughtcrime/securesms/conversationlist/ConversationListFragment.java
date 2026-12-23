@@ -68,6 +68,7 @@ import org.signal.core.ui.BottomSheetUtil;
 import org.signal.core.ui.WindowSizeClassExtensionsKt;
 import org.signal.core.ui.compose.Snackbars;
 import org.signal.core.ui.view.Stub;
+import org.signal.core.util.ContextUtil;
 import org.signal.core.util.AppForegroundObserver;
 import org.signal.core.util.DimensionUnit;
 import org.signal.core.util.ServiceUtil;
@@ -436,10 +437,11 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
     // Hue: a grid, so that pinned and unread chats can be boxes side by side.
     GridLayoutManager gridLayoutManager = new GridLayoutManager(requireActivity(), HueBoxes.COLUMNS);
-    gridLayoutManager.setSpanSizeLookup(new HueBoxes.SpanLookup(() -> list != null && defaultAdapter != null && list.getAdapter() == defaultAdapter ? defaultAdapter.getCurrentList() : null));
+    gridLayoutManager.setSpanSizeLookup(new HueBoxes.SpanLookup(this::getShownConversations));
     list.setLayoutManager(gridLayoutManager);
     list.setItemAnimator(itemAnimator);
     list.addItemDecoration(archiveDecoration);
+    list.addItemDecoration(new HueBoxDivider(ContextUtil.requireDrawable(requireContext(), R.drawable.hue_box_divider), this::getShownConversations));
     CachedInflater.from(list.getContext()).cacheUntilLimit(R.layout.conversation_list_item_view, list, 10);
 
     snapToTopDataObserver = new SnapToTopDataObserver(list);
@@ -1087,6 +1089,13 @@ public class ConversationListFragment extends MainFragment implements Conversati
     });
   }
 
+  /**
+   * Hue: the chat list as it is shown now, or null while the list shows something else, such as search results.
+   */
+  private @Nullable List<Conversation> getShownConversations() {
+    return list != null && defaultAdapter != null && list.getAdapter() == defaultAdapter ? defaultAdapter.getCurrentList() : null;
+  }
+
   private void onConversationListChanged(@NonNull List<Conversation> conversations) {
     LinearLayoutManager layoutManager    = (LinearLayoutManager) list.getLayoutManager();
     int                 firstVisibleItem = layoutManager != null ? layoutManager.findFirstCompletelyVisibleItemPosition() : -1;
@@ -1095,6 +1104,9 @@ public class ConversationListFragment extends MainFragment implements Conversati
       if (list == null) {
         return;
       }
+
+      // Hue: the mark below the boxes depends on the chat above, so it has to be placed again when the list changes.
+      list.invalidateItemDecorations();
 
       if (firstVisibleItem == 0) {
         list.scrollToPosition(0);

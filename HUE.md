@@ -37,7 +37,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - Your bubbles are black and theirs are white; a reply shows its quote in a shaded block inside the bubble
 - In dark mode the background is a deep shade of the chat's colour and your bubbles are the bright one
 - Pinned chats (up to Signal's limit of four) are colour boxes at the top of the list and keep their place. Unread chats are boxes below them, newest first, and go back to being normal rows once read. A box grows with its message, up to 5 to 7 lines, and boxes side by side match in height
-- The list has no "Pinned" or "Chats" headings; the screen's title already says Chats
+- The list has no "Pinned" or "Chats" headings; the screen's title already says Chats. Three small coloured blocks mark where the boxes end (`HueBoxDivider.kt`)
 - All other chats are normal rows, muted ones too. So are unread chats past the sixth, with a coloured count
 - The bottom menu is three floating boxes, and only the selected tab shows its label
 - New chat is a pencil in the top bar
