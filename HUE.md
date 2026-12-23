@@ -1,5 +1,7 @@
 # Hue
 
+The app is called **Squiggle** on the phone (`app_name`). The branches, files, signing key and code comments keep the project's first name, Hue. The application ID must stay the same whatever the name is, or updates won't install over the app.
+
 An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
 
 **This is the `hue-bento` trial branch.** It tries the Bento home screen on top of `hue`. If it is kept, merge it into `hue` and remove this paragraph. If not, delete the branch.
