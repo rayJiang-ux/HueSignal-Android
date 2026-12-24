@@ -30,6 +30,7 @@
     <dimen name="album_5_cell_size_small">69dp</dimen>
 
     <!-- Hue: the boxes a message is divided into. hue_play_control_size is the size of audio_view_circle.xml -->
+    <dimen name="hue_conversation_toolbar_height">54dp</dimen>
     <dimen name="hue_message_box_gap">4dp</dimen>
     <dimen name="hue_photo_beside_text_width">148dp</dimen>
     <dimen name="hue_photo_beside_text_max_height">220dp</dimen>

@@ -7,6 +7,7 @@ package org.thoughtcrime.securesms.conversation.v2
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.annotation.ColorInt
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.RequestManager
 import org.signal.core.util.toInt
@@ -54,7 +55,8 @@ class ConversationTypingIndicatorAdapter(
         requestManager,
         state.typists,
         state.isGroupThread,
-        state.hasWallpaper
+        state.hasWallpaper,
+        state.boxColor
       )
     }
   }
@@ -62,6 +64,7 @@ class ConversationTypingIndicatorAdapter(
   data class State(
     val typists: List<Recipient> = emptyList(),
     val hasWallpaper: Boolean = false,
+    @ColorInt val boxColor: Int? = null,
     val isGroupThread: Boolean = false,
     val isReplacedByIncomingMessage: Boolean = false // TODO
   )

@@ -62,11 +62,11 @@
     <org.thoughtcrime.securesms.conversation.HueBoxToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/hue_conversation_toolbar_height"
         android:background="@color/transparent"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:minHeight="@dimen/hue_conversation_toolbar_height"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:theme="?attr/actionBarStyle"
@@ -119,10 +119,10 @@
         android:layout="@layout/v2_conversation_action_mode_top_bar"
         android:inflatedId="@+id/action_mode_top_bar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/hue_conversation_toolbar_height"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_min="@dimen/signal_m3_toolbar_height"
+        app:layout_constraintHeight_min="@dimen/hue_conversation_toolbar_height"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

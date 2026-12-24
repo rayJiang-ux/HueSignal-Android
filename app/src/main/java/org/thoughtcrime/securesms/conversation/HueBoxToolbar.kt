@@ -27,7 +27,7 @@ class HueBoxToolbar @JvmOverloads constructor(
 
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }
   private val radius = resources.getDimension(R.dimen.message_corner_radius)
-  private val verticalInset = 5f.dp
+  private val verticalInset = 4f.dp
 
   fun setBoxColor(@ColorInt color: Int) {
     if (paint.color != color) {

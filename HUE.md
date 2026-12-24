@@ -34,6 +34,8 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `V2ConversationItemTextOnlyViewHolder.kt`: `presentBodySize` makes the newest message large
 - `ShrinkWrapLinearLayout.kt`: `BoxWidth` widens text messages in steps so that they line up
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
+- `ConversationItemDecorations.kt`, `ConversationTypingView.java`, `PinnedMessagesComponent.kt`: the date labels, unread marker, typing indicator and pinned message bar take `HueColors.boxColor` too. Their shapes are Signal's
+- `hue_conversation_toolbar_height`: a chat's top bar is 54dp, Signal's is 64dp
 - `strings.xml`: the message field says "Squiggle message". Translations still say Signal
 - `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as boxes. In a text message they sit in a notch: `arrangeReactions` in `V2ConversationItemTextOnlyViewHolder.kt` decides, `HueBoxNotch.kt` cuts the box and `EmojiTextView.wrapAroundNotch` keeps the text out of it. All other messages reserve room beside them in `setHueReactionMargins`
 - `EmojiTextView.kt`: text that shrinks to its longest line keeps 3px to spare (`applyLetterSpacingWidthFix`, `shrinkToLongestLine`, `fitToNotch`), also with negative letter spacing. Any narrower and short messages break onto an extra line

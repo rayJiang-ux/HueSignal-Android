@@ -6,6 +6,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -15,6 +16,7 @@ import com.bumptech.glide.RequestManager;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.badges.BadgeImageView;
+import org.thoughtcrime.securesms.conversation.colors.HueColors;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.util.List;
@@ -50,7 +52,7 @@ public class ConversationTypingView extends ConstraintLayout {
     indicator   = findViewById(R.id.typing_indicator);
   }
 
-  public void setTypists(@NonNull RequestManager requestManager, @NonNull List<Recipient> typists, boolean isGroupThread, boolean hasWallpaper) {
+  public void setTypists(@NonNull RequestManager requestManager, @NonNull List<Recipient> typists, boolean isGroupThread, boolean hasWallpaper, @Nullable @ColorInt Integer boxColor) {
     if (typists.isEmpty()) {
       indicator.stopAnimation();
       return;
@@ -68,7 +70,13 @@ public class ConversationTypingView extends ConstraintLayout {
       presentGroupThreadAvatars(requestManager, typists);
     }
 
-    if (hasWallpaper) {
+    // Hue: the same colour as the other person's messages
+    if (boxColor != null) {
+      bubble.setBackgroundColor(boxColor);
+      typistCount.getBackground().setColorFilter(boxColor, PorterDuff.Mode.SRC_IN);
+      typistCount.setTextColor(HueColors.onColor(boxColor));
+      indicator.setDotTint(HueColors.onColor(boxColor));
+    } else if (hasWallpaper) {
       bubble.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.conversation_item_recv_bubble_color_wallpaper));
       typistCount.getBackground().setColorFilter(ContextCompat.getColor(getContext(), R.color.conversation_item_recv_bubble_color_wallpaper), PorterDuff.Mode.SRC_IN);
       indicator.setDotTint(ContextCompat.getColor(getContext(), R.color.conversation_typing_indicator_foreground_tint_wallpaper));

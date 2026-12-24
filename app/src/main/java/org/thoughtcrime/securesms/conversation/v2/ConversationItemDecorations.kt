@@ -10,12 +10,14 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.signal.core.models.recipients.RecipientId
 import org.signal.core.util.toLocalDate
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.database.MessageTypes
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -56,6 +58,15 @@ class ConversationItemDecorations(hasWallpaper: Boolean = false, private val sch
       field = value
       updateUnreadState(value)
       hasHeaderByPosition.clear()
+    }
+
+  /** Hue: the colour of the chat's boxes. The date headers and the unread divider take it too. */
+  @ColorInt
+  var boxColor: Int? = null
+    set(value) {
+      field = value
+      headerCache.values.forEach { it.updateForWallpaper() }
+      unreadViewHolder?.updateForWallpaper()
     }
 
   var hasWallpaper: Boolean = hasWallpaper
@@ -290,7 +301,10 @@ class ConversationItemDecorations(hasWallpaper: Boolean = false, private val sch
     }
 
     fun updateForWallpaper() {
-      if (isReleaseNotes) {
+      val boxColor = boxColor
+      if (boxColor != null) {
+        date.setBoxBackground(boxColor)
+      } else if (isReleaseNotes) {
         date.setBackgroundResource(R.drawable.release_notes_date_header_background)
         date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.signal_colorOnSurfaceVariant))
       } else if (hasWallpaper) {
@@ -328,7 +342,11 @@ class ConversationItemDecorations(hasWallpaper: Boolean = false, private val sch
     }
 
     fun updateForWallpaper() {
-      if (hasWallpaper) {
+      val boxColor = boxColor
+      if (boxColor != null) {
+        unreadText.setBoxBackground(boxColor)
+        unreadDivider.setBackgroundColor(boxColor)
+      } else if (hasWallpaper) {
         unreadText.setBackgroundResource(R.drawable.wallpaper_bubble_background_18)
         unreadDivider.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.transparent_black_80))
       } else {
@@ -336,6 +354,12 @@ class ConversationItemDecorations(hasWallpaper: Boolean = false, private val sch
         unreadDivider.setBackgroundColor(ContextCompat.getColor(itemView.context, CoreUiR.color.core_grey_45))
       }
     }
+  }
+
+  private fun TextView.setBoxBackground(@ColorInt color: Int) {
+    setBackgroundResource(R.drawable.hue_label_tintable)
+    background.mutate().setTint(color)
+    setTextColor(HueColors.onColor(color))
   }
 
   sealed class UnreadState {

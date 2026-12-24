@@ -13,7 +13,9 @@ import android.transition.TransitionSet
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
+import androidx.annotation.ColorInt
 import androidx.appcompat.widget.LinearLayoutCompat
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.transition.addListener
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -138,7 +140,7 @@ class ConversationBannerView @JvmOverloads constructor(
     hide(voiceNotePlayerStub)
   }
 
-  fun showPinnedMessageStub(messages: List<ConversationMessage>, canUnpin: Boolean, hasWallpaper: Boolean, shouldAnimate: Boolean) {
+  fun showPinnedMessageStub(messages: List<ConversationMessage>, canUnpin: Boolean, hasWallpaper: Boolean, @ColorInt boxColor: Int?, shouldAnimate: Boolean) {
     val firstRender = !pinnedMessageStub.isVisible
 
     val view = pinnedMessageStub.get()
@@ -149,6 +151,7 @@ class ConversationBannerView @JvmOverloads constructor(
             messages = messages,
             canUnpin = canUnpin,
             hasWallpaper = hasWallpaper,
+            boxColor = boxColor?.let { Color(it) },
             onUnpinMessage = { messageId -> listener?.onUnpinMessage(messageId) },
             onGoToMessage = { messageId -> listener?.onGoToMessage(messageId) },
             onViewAllMessages = { listener?.onViewAllMessages() }

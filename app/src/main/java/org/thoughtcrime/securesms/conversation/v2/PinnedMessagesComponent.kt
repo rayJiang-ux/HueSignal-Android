@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -55,6 +56,7 @@ import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
 import org.thoughtcrime.securesms.contactshare.ContactUtil
 import org.thoughtcrime.securesms.conversation.ConversationMessage
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.AudioSlide
 import org.thoughtcrime.securesms.mms.DocumentSlide
@@ -77,10 +79,13 @@ fun PinnedMessagesBanner(
   messages: List<ConversationMessage> = emptyList(),
   canUnpin: Boolean,
   hasWallpaper: Boolean,
+  boxColor: Color? = null,
   onUnpinMessage: (Long) -> Unit = {},
   onGoToMessage: (Long) -> Unit = {},
   onViewAllMessages: () -> Unit = {}
 ) {
+  // Hue: in the colour of the chat's boxes
+  val contentColor = if (boxColor != null) Color(HueColors.onColor(boxColor.toArgb())) else MaterialTheme.colorScheme.onSurface
   val menuController = remember { DropdownMenus.MenuController() }
   var index by remember(messages) { mutableIntStateOf(messages.size - 1) }
   val conversationMessage = messages[index % messages.size]
@@ -94,13 +99,13 @@ fun PinnedMessagesBanner(
       modifier = Modifier
         .fillMaxWidth()
         .height(1.dp)
-        .background(color = if (DynamicTheme.isDarkTheme(LocalContext.current)) Color(0XFF4A4C52) else Color(0XFFCCCFD5))
+        .background(color = boxColor ?: if (DynamicTheme.isDarkTheme(LocalContext.current)) Color(0XFF4A4C52) else Color(0XFFCCCFD5))
     ) {}
     Row(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier
         .fillMaxWidth()
-        .background(if (hasWallpaper) colorResource(R.color.conversation_toolbar_color_wallpaper_scrolled) else SignalTheme.colors.colorSurface2)
+        .background(boxColor ?: if (hasWallpaper) colorResource(R.color.conversation_toolbar_color_wallpaper_scrolled) else SignalTheme.colors.colorSurface2)
         .clickable {
           index = (index + 1) % messages.size
           onGoToMessage(message.id)
@@ -108,7 +113,7 @@ fun PinnedMessagesBanner(
         .height(IntrinsicSize.Min)
     ) {
       if (messages.size > 1) {
-        Heading(index, messages.size)
+        Heading(index, messages.size, boxColor?.let { contentColor })
       } else {
         Spacer(modifier = Modifier.size(16.dp))
       }
@@ -161,7 +166,7 @@ fun PinnedMessagesBanner(
                 message.fromRecipient.getDisplayName(LocalContext.current)
               },
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface,
+              color = contentColor,
               style = MaterialTheme.typography.bodySmall
             )
 
@@ -181,6 +186,9 @@ fun PinnedMessagesBanner(
               view.text = displayBody
               view.ellipsize = TextUtils.TruncateAt.END
               view.maxLines = 1
+              if (boxColor != null) {
+                view.setTextColor(contentColor.toArgb())
+              }
             }
           }
         }
@@ -193,7 +201,7 @@ fun PinnedMessagesBanner(
           modifier = Modifier
             .clickable { menuController.show() }
             .padding(vertical = 8.dp),
-          tint = MaterialTheme.colorScheme.onSurface
+          tint = contentColor
         )
 
         DropdownMenus.Menu(controller = menuController, offsetX = 2.dp, offsetY = 16.dp) { menuController ->
@@ -214,7 +222,7 @@ fun PinnedMessagesBanner(
  * Heading to show how many pinned messages there are and which one (of three) is being displayed
  */
 @Composable
-fun Heading(selectedIndex: Int, size: Int) {
+fun Heading(selectedIndex: Int, size: Int, contentColor: Color? = null) {
   AnimatedContent(
     targetState = selectedIndex,
     transitionSpec = {
@@ -233,7 +241,9 @@ fun Heading(selectedIndex: Int, size: Int) {
             .weight(1f)
             .background(
               color = if (i == selectedIndex) {
-                MaterialTheme.colorScheme.onSurface
+                contentColor ?: MaterialTheme.colorScheme.onSurface
+              } else if (contentColor != null) {
+                contentColor.copy(alpha = 0.3f)
               } else if (DynamicTheme.isDarkTheme(LocalContext.current)) {
                 MaterialTheme.colorScheme.secondaryContainer
               } else {

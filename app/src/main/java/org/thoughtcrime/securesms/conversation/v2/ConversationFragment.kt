@@ -2020,7 +2020,7 @@ class ConversationFragment :
 
   private fun presentPinnedMessage(pinnedMessages: List<ConversationMessage>, hasWallpaper: Boolean) {
     if (pinnedMessages.isNotEmpty()) {
-      binding.conversationBanner.showPinnedMessageStub(messages = pinnedMessages, canUnpin = conversationGroupViewModel.canEditGroupInfo(), hasWallpaper = hasWallpaper, shouldAnimate = !firstPinRender)
+      binding.conversationBanner.showPinnedMessageStub(messages = pinnedMessages, canUnpin = conversationGroupViewModel.canEditGroupInfo(), hasWallpaper = hasWallpaper, boxColor = viewModel.recipientSnapshot?.let { getBoxColor(it) }, shouldAnimate = !firstPinRender)
     } else {
       binding.conversationBanner.hidePinnedMessageStub()
     }
@@ -2056,6 +2056,7 @@ class ConversationFragment :
           typists = it.typists,
           isGroupThread = recipient.isGroup,
           hasWallpaper = recipient.hasWallpaper,
+          boxColor = getBoxColor(recipient),
           isReplacedByIncomingMessage = it.isReplacedByIncomingMessage
         )
       )
@@ -2411,7 +2412,7 @@ class ConversationFragment :
     val wallpaperEnabled = chatWallpaper != null || recipient.isReleaseNotes
 
     val toolbarTint = getToolbarTint(recipient)
-    val boxColor = if (recipient.isReleaseNotes) null else HueColors.boxColor(requireContext(), recipient)
+    val boxColor = getBoxColor(recipient)
     binding.toolbar.setBoxColor(boxColor ?: Color.TRANSPARENT)
 
     binding.toolbar.setTitleTextColor(toolbarTint)
@@ -2427,6 +2428,7 @@ class ConversationFragment :
     inputPanel.setWallpaperEnabled(wallpaperEnabled)
 
     val stateChanged = adapter.onHasWallpaperChanged(wallpaperEnabled)
+    conversationItemDecorations.boxColor = boxColor
     conversationItemDecorations.hasWallpaper = wallpaperEnabled
     conversationItemDecorations.isReleaseNotes = recipient.isReleaseNotes
     if (stateChanged) {
@@ -2444,9 +2446,21 @@ class ConversationFragment :
       )
     )
 
+    if (boxColor != null) {
+      binding.scrollDateHeader.setBackgroundResource(R.drawable.hue_label_tintable)
+      binding.scrollDateHeader.background.mutate().setTint(boxColor)
+      binding.scrollDateHeader.setTextColor(HueColors.onColor(boxColor))
+    }
+
     if (!inputPanel.isHidden) {
       setNavBarBackgroundColor(wallpaperEnabled)
     }
+  }
+
+  /** Hue: the colour of everything that sits on the chat's background, or null in Signal's own chat. */
+  @ColorInt
+  private fun getBoxColor(recipient: Recipient): Int? {
+    return if (recipient.isReleaseNotes) null else HueColors.boxColor(requireContext(), recipient)
   }
 
   /** Hue: what is on the toolbar has to read against its boxes. */
@@ -2853,7 +2867,7 @@ class ConversationFragment :
     conversationHeaderPositionDecoration = ConversationHeaderPositionDecoration()
 
     val statusBarInset = ViewCompat.getRootWindowInsets(binding.root)?.getInsets(WindowInsetsCompat.Type.systemBars())?.top ?: 0
-    conversationHeaderPositionDecoration.toolbarMargin = statusBarInset + resources.getDimensionPixelSize(R.dimen.signal_m3_toolbar_height) + 16.dp
+    conversationHeaderPositionDecoration.toolbarMargin = statusBarInset + resources.getDimensionPixelSize(R.dimen.hue_conversation_toolbar_height) + 16.dp
     binding.conversationItemRecycler.addItemDecoration(conversationHeaderPositionDecoration)
 
     conversationItemDecorations = ConversationItemDecorations(hasWallpaper = args.hasWallpaper)
