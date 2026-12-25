@@ -25,11 +25,24 @@ class V2ConversationItemTheme(
 ) {
 
   @ColorInt
-  fun getReplyIconBackgroundColor(): Int {
+  fun getReplyIconBackgroundColor(conversationMessage: ConversationMessage): Int {
     return if (conversationContext.hasWallpaper()) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorSurface1)
+      if (conversationMessage.threadRecipient.isReleaseNotes) {
+        ContextCompat.getColor(context, CoreUiR.color.signal_colorSurface1)
+      } else {
+        HueColors.boxColor(context, conversationMessage.threadRecipient) // Hue: a shade of the chat's colour
+      }
     } else {
       Color.TRANSPARENT
+    }
+  }
+
+  @ColorInt
+  fun getReplyIconColor(conversationMessage: ConversationMessage): Int {
+    return if (conversationContext.hasWallpaper() && !conversationMessage.threadRecipient.isReleaseNotes) {
+      HueColors.onColor(HueColors.boxColor(context, conversationMessage.threadRecipient))
+    } else {
+      ContextCompat.getColor(context, CoreUiR.color.signal_icon_tint_secondary)
     }
   }
 

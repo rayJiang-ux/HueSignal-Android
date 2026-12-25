@@ -5,6 +5,7 @@
 
 package org.thoughtcrime.securesms.conversation.v2.items
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
@@ -44,6 +45,7 @@ import org.thoughtcrime.securesms.conversation.ConversationAdapterBridge
 import org.thoughtcrime.securesms.conversation.ConversationItemDisplayMode
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
+import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.conversation.mutiselect.Multiselect
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
 import org.thoughtcrime.securesms.conversation.mutiselect.Multiselectable
@@ -82,7 +84,6 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 ) : V2ConversationItemViewHolder<Model>(binding.root, conversationContext), Multiselectable, InteractiveConversationElement, Observer<Recipient> {
 
   companion object {
-    private val STYLE_FACTORY = SearchUtil.StyleFactory { arrayOf<CharacterStyle>(BackgroundColorSpan(Color.YELLOW), ForegroundColorSpan(Color.BLACK)) }
     private const val CONDENSED_MODE_MAX_LINES = 3
 
     /** Hue: the newest message is large and bold if it is someone else's and no longer than this. */
@@ -324,7 +325,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       bodyBubbleDrawable.clearLocalChatColors()
     }
 
-    binding.reply.setBackgroundColor(themeDelegate.getReplyIconBackgroundColor())
+    binding.reply.setBackgroundColor(themeDelegate.getReplyIconBackgroundColor(conversationMessage))
+    binding.reply.imageTintList = ColorStateList.valueOf(themeDelegate.getReplyIconColor(conversationMessage))
 
     itemView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
       topMargin = shape.topPadding.toInt()
@@ -445,7 +447,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       linkifyMessageBody(styledText)
     }
 
-    styledText = SearchUtil.getHighlightedSpan(Locale.getDefault(), STYLE_FACTORY, styledText, conversationContext.searchQuery, SearchUtil.MATCH_ALL)
+    styledText = SearchUtil.getHighlightedSpan(Locale.getDefault(), { createSearchResultStyles() }, styledText, conversationContext.searchQuery, SearchUtil.MATCH_ALL)
     if (record.hasExtraText()) {
       binding.body.setOverflowText(getLongMessageSpan())
       val trimmedLength = StringUtil.trim(styledText).length
@@ -466,6 +468,12 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     presentBodySize()
     binding.body.visible = bodyText.isNotEmpty()
     binding.body.text = bodyText
+  }
+
+  /** Hue: in the chat's colour. */
+  private fun createSearchResultStyles(): Array<CharacterStyle> {
+    val color = HueColors.searchResultColor(context, conversationMessage.threadRecipient, conversationMessage.messageRecord.isOutgoing)
+    return arrayOf(BackgroundColorSpan(color), ForegroundColorSpan(HueColors.onColor(color)))
   }
 
   /** Hue: the newest message is large, if it is someone else's and short. In dark mode it is also a white box. */
@@ -495,8 +503,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     binding.body.letterSpacing = if (isLarge) -0.03f else -0.01f
 
     if (binding.isIncoming) {
-      val tint = if (ThemeUtil.isDarkTheme(context) && !isWhiteBox()) CoreUiR.color.core_grey_60 else CoreUiR.color.core_grey_20
-      binding.body.setMentionBackgroundTint(ContextCompat.getColor(context, tint))
+      binding.body.setMentionBackgroundTint(HueColors.selectionColor(context, conversationMessage.threadRecipient, onOwnBubble = false))
     }
 
     (binding.bodyWrapper as? ShrinkWrapLinearLayout)?.boxWidth = when {

@@ -19,6 +19,7 @@ package org.thoughtcrime.securesms.conversation;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
@@ -50,6 +51,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -72,7 +74,6 @@ import com.google.common.collect.Sets;
 
 import org.signal.core.models.recipients.RecipientId;
 import org.signal.core.ui.fonts.SignalSymbols;
-import org.signal.core.ui.util.ThemeUtil;
 import org.signal.core.ui.view.Stub;
 import org.signal.core.util.BidiUtil;
 import org.signal.core.util.DimensionUnit;
@@ -214,7 +215,6 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   private static final long  MAX_CLUSTERING_TIME_DIFF   = TimeUnit.MINUTES.toMillis(3);
   private static final int   CONDENSED_MODE_MAX_LINES   = 3;
 
-  private static final SearchUtil.StyleFactory STYLE_FACTORY = () -> new CharacterStyle[] { new BackgroundColorSpan(Color.YELLOW), new ForegroundColorSpan(Color.BLACK) };
 
   private ConversationMessage         conversationMessage;
   private MessageRecord               messageRecord;
@@ -1073,6 +1073,23 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     } else {
       replyIcon.setBackground(null);
     }
+
+    if (hasWallpaper && !isReleaseNotes) {
+      setHueBoxColor(replyIcon);
+      setHueBoxColor(quotedIndicator);
+      setHueBoxColor(scheduledIndicator);
+      setHueBoxColor(goToPinnedIndicator);
+    }
+  }
+
+  /** Hue: the round icons beside a message take the colour of the chat's boxes. */
+  private void setHueBoxColor(@Nullable View icon) {
+    if (icon instanceof ImageView) {
+      int color = HueColors.boxColor(context, conversationRecipient.get());
+      icon.setBackgroundResource(R.drawable.circle_tintable);
+      icon.setBackgroundTintList(ColorStateList.valueOf(color));
+      ((ImageView) icon).setImageTintList(ColorStateList.valueOf(HueColors.onColor(color)));
+    }
   }
 
   private void setAudioViewTint(MessageRecord messageRecord) {
@@ -1225,6 +1242,12 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     return MessageRecordUtil.hasGiftBadge(messageRecord);
   }
 
+  /** Hue: in the chat's colour. */
+  private CharacterStyle[] createSearchResultStyles() {
+    int color = HueColors.searchResultColor(context, conversationRecipient.get(), messageRecord.isOutgoing());
+    return new CharacterStyle[] { new BackgroundColorSpan(color), new ForegroundColorSpan(HueColors.onColor(color)) };
+  }
+
   private void setBodyText(@NonNull MessageRecord messageRecord,
                            @Nullable String searchQuery,
                            boolean messageRequestAccepted,
@@ -1235,6 +1258,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     bodyText.setTextSize(TypedValue.COMPLEX_UNIT_SP, SignalStore.settings().getMessageFontSize());
 
     bodyText.setTextIsSelectable(isMessageDetails);
+    bodyText.setHighlightColor(HueColors.selectionColor(context, conversationRecipient.get(), messageRecord.isOutgoing()));
     if (isMessageDetails) {
       bodyText.setOnTouchListener(null);
       bodyText.setOnLongClickListener(null);
@@ -1281,7 +1305,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       if (MessageRecordUtil.hasPoll(messageRecord)) {
         styledText.setSpan(new StyleSpan(Typeface.BOLD), 0, styledText.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
       }
-      styledText = SearchUtil.getHighlightedSpan(locale, STYLE_FACTORY, styledText, searchQuery, SearchUtil.STRICT);
+      styledText = SearchUtil.getHighlightedSpan(locale, this::createSearchResultStyles, styledText, searchQuery, SearchUtil.STRICT);
 
       if (hasExtraText(messageRecord)) {
         bodyText.setOverflowText(getLongMessageSpan(messageRecord));
@@ -1293,7 +1317,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       if (messageRecord.isOutgoing()) {
         bodyText.setMentionBackgroundTint(ContextCompat.getColor(context, R.color.transparent_black_25));
       } else {
-        bodyText.setMentionBackgroundTint(ContextCompat.getColor(context, ThemeUtil.isDarkTheme(context) ? org.signal.core.ui.R.color.core_grey_60 : org.signal.core.ui.R.color.core_grey_20));
+        bodyText.setMentionBackgroundTint(HueColors.selectionColor(context, conversationRecipient.get(), false));
       }
 
       if (isContentCondensed()) {

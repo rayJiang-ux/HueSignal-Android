@@ -35,6 +35,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `ShrinkWrapLinearLayout.kt`: `BoxWidth` widens text messages in steps so that they line up
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
 - `ConversationItemDecorations.kt`, `ConversationTypingView.java`, `PinnedMessagesComponent.kt`: the date labels, unread marker, typing indicator and pinned message bar take `HueColors.boxColor` too. Their shapes are Signal's
+- `HueColors.selectionColor`, `searchResultColor` and `cursorColor`: selected text, mentions, search results and the cursor in the chat's colour (`ComposeText.setHueColors`, `createSearchResultStyles`). `setHueBoxColor` in `ConversationItem.java` does the same for the round icons beside a message, such as the one for replies
 - `hue_conversation_toolbar_height`: a chat's top bar is 54dp, Signal's is 64dp
 - `strings.xml`: the message field says "Squiggle message". Translations still say Signal
 - `ReactionsConversationView.java`, `reaction_pill_background*.xml`: reactions as boxes. In a text message they sit in a notch: `arrangeReactions` in `V2ConversationItemTextOnlyViewHolder.kt` decides, `HueBoxNotch.kt` cuts the box and `EmojiTextView.wrapAroundNotch` keeps the text out of it. All other messages reserve room beside them in `setHueReactionMargins`

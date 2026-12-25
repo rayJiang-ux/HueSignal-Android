@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.text.Annotation;
 import android.text.Editable;
@@ -23,6 +24,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputConnectionWrapper;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -204,6 +206,38 @@ public class ComposeText extends EmojiEditText {
 
   public void setInlineQueryChangedListener(@Nullable InlineQueryChangedListener listener) {
     this.inlineQueryChangedListener = listener;
+  }
+
+  /** Hue: selected text, mentions, the cursor and the selection handles take the chat's colour. */
+  public void setHueColors(@ColorInt int selectionColor, @ColorInt int cursorColor) {
+    setHighlightColor(selectionColor);
+    mentionRendererDelegate.setTint(selectionColor);
+
+    if (Build.VERSION.SDK_INT >= 29) {
+      setTextCursorDrawable(tinted(getTextCursorDrawable(), cursorColor));
+
+      Drawable handle      = tinted(getTextSelectHandle(), cursorColor);
+      Drawable handleLeft  = tinted(getTextSelectHandleLeft(), cursorColor);
+      Drawable handleRight = tinted(getTextSelectHandleRight(), cursorColor);
+
+      if (handle != null && handleLeft != null && handleRight != null) {
+        setTextSelectHandle(handle);
+        setTextSelectHandleLeft(handleLeft);
+        setTextSelectHandleRight(handleRight);
+      }
+    }
+
+    invalidate();
+  }
+
+  private static @Nullable Drawable tinted(@Nullable Drawable drawable, @ColorInt int color) {
+    if (drawable == null) {
+      return null;
+    }
+
+    Drawable tinted = drawable.mutate();
+    tinted.setTint(color);
+    return tinted;
   }
 
   public void setMentionValidator(@Nullable MentionValidatorWatcher.MentionValidator mentionValidator) {

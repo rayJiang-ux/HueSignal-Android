@@ -2450,6 +2450,10 @@ class ConversationFragment :
       binding.scrollDateHeader.setBackgroundResource(R.drawable.hue_label_tintable)
       binding.scrollDateHeader.background.mutate().setTint(boxColor)
       binding.scrollDateHeader.setTextColor(HueColors.onColor(boxColor))
+      composeText.setHueColors(
+        HueColors.selectionColor(requireContext(), recipient, onOwnBubble = false),
+        HueColors.cursorColor(requireContext(), recipient)
+      )
     }
 
     if (!inputPanel.isHidden) {

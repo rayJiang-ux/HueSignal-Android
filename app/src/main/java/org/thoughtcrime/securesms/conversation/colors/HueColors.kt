@@ -111,6 +111,31 @@ object HueColors {
     }
   }
 
+  /** Fills the space behind selected text and mentions, with the text's own colour still on top. */
+  @JvmStatic
+  @ColorInt
+  fun selectionColor(context: Context, recipient: Recipient, onOwnBubble: Boolean): Int {
+    return when {
+      !DynamicTheme.isDarkTheme(context) -> ColorUtils.setAlphaComponent(chatColor(recipient), 0x80)
+      onOwnBubble -> ColorUtils.setAlphaComponent(boxColor(context, recipient), 0x66)
+      else -> ColorUtils.setAlphaComponent(brighten(chatColor(recipient)), 0x66)
+    }
+  }
+
+  /** Fills the space behind words found by a search. The text on it has to take [onColor] of this. */
+  @JvmStatic
+  @ColorInt
+  fun searchResultColor(context: Context, recipient: Recipient, onOwnBubble: Boolean): Int {
+    return if (onOwnBubble && DynamicTheme.isDarkTheme(context)) boxColor(context, recipient) else brighten(chatColor(recipient))
+  }
+
+  /** The text cursor and the handles around selected text. */
+  @JvmStatic
+  @ColorInt
+  fun cursorColor(context: Context, recipient: Recipient): Int {
+    return outgoingBubble(context, colorsOf(recipient), overPickedWallpaper = false).getColors().first()
+  }
+
   /** The colour at the top of [wallpaper], if it is one the toolbar can continue. */
   @JvmStatic
   fun topColor(wallpaper: ChatWallpaper?): Int? {
