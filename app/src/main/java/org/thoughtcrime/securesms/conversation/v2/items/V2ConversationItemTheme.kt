@@ -42,7 +42,7 @@ class V2ConversationItemTheme(
     return if (conversationContext.hasWallpaper() && !conversationMessage.threadRecipient.isReleaseNotes) {
       HueColors.onColor(HueColors.boxColor(context, conversationMessage.threadRecipient))
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_icon_tint_secondary)
+      ContextCompat.getColor(context, R.color.signal_icon_tint_secondary)
     }
   }
 
