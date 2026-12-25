@@ -32,6 +32,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `ConversationItem.java`, `HueBoxesDrawable.kt`: divide a photo and its caption, or a voice message, into boxes (`getHueBoxLayout`). `ConversationItemBodyBubble.java` puts the text beside the photo when `getHuePhotoBesideTextBounds` finds that it fits. `Projection.cropTo` keeps the colour drawing in step with those boxes
 - `V2ConversationItemShape.kt`, `dimens.xml`: corners and spacing of messages. Text messages and all others are drawn by separate code, so both have to change together
 - `V2ConversationItemTextOnlyViewHolder.kt`: `presentBodySize` makes the newest message large
+- `HuePreferences.kt`: Hue's own settings, in a plain preferences file apart from Signal's storage. "Large newest message" in a chat's three-dot menu (`ConversationOptionsMenu.kt`) turns the large message off for all chats
 - `ShrinkWrapLinearLayout.kt`: `BoxWidth` widens text messages in steps so that they line up
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
 - `ConversationItemDecorations.kt`, `ConversationTypingView.java`, `PinnedMessagesComponent.kt`: the date labels, unread marker, typing indicator and pinned message bar take `HueColors.boxColor` too. Their shapes are Signal's

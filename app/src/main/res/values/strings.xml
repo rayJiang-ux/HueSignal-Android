@@ -4105,6 +4105,8 @@
     <string name="conversation__menu_view_all_media">All media</string>
     <string name="conversation__menu_conversation_settings">Chat settings</string>
     <string name="conversation__menu_add_shortcut">Add to home screen</string>
+    <!-- Hue: checkable menu item. While it is checked, the newest message in a chat is shown in large text -->
+    <string name="conversation__menu_large_newest_message">Large newest message</string>
     <string name="conversation__menu_export" translatable="false">Export (Labs)</string>
     <string name="conversation__menu_create_bubble">Create bubble</string>
     <!-- Overflow menu option that allows formatting of text -->

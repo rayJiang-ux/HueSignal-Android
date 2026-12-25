@@ -17,6 +17,12 @@
         app:actionViewClass="org.thoughtcrime.securesms.components.SearchView"
         app:showAsAction="collapseActionView" />
 
+    <!-- Hue -->
+    <item
+        android:id="@+id/menu_hue_large_newest_message"
+        android:checkable="true"
+        android:title="@string/conversation__menu_large_newest_message" />
+
     <item
         android:id="@+id/menu_add_shortcut"
         android:title="@string/conversation__menu_add_shortcut" />

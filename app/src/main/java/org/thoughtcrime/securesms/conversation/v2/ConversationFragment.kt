@@ -236,6 +236,7 @@ import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.ConversationOptionsMenu
 import org.thoughtcrime.securesms.conversation.ConversationSearchViewModel
 import org.thoughtcrime.securesms.conversation.ConversationUpdateTick
+import org.thoughtcrime.securesms.conversation.HuePreferences
 import org.thoughtcrime.securesms.conversation.MarkReadHelper
 import org.thoughtcrime.securesms.conversation.MenuState
 import org.thoughtcrime.securesms.conversation.MessageSendType
@@ -5147,6 +5148,15 @@ class ConversationFragment :
 
     override fun handleSearch() {
       searchViewModel.onSearchOpened()
+    }
+
+    override fun isNewestMessageLarge(): Boolean = HuePreferences.isNewestMessageLarge(requireContext())
+
+    override fun handleNewestMessageLargeChanged(isLarge: Boolean) {
+      HuePreferences.setNewestMessageLarge(requireContext(), isLarge)
+      if (adapter.itemCount > 0) {
+        adapter.notifyItemChanged(0)
+      }
     }
 
     override fun handleAddToContacts() {

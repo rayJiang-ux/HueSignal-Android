@@ -165,7 +165,10 @@ internal object ConversationOptionsMenu {
         hideMenuItem(menu, R.id.menu_mute_notifications)
       }
 
+      menu.findItem(R.id.menu_hue_large_newest_message)?.isChecked = callback.isNewestMessageLarge()
+
       if (recipient.isReleaseNotes) {
+        hideMenuItem(menu, R.id.menu_hue_large_newest_message)
         hideMenuItem(menu, R.id.menu_add_shortcut)
         menu.findItem(R.id.menu_mute_notifications)?.apply {
           setIcon(R.drawable.symbol_bell_24)
@@ -220,6 +223,10 @@ internal object ConversationOptionsMenu {
         R.id.menu_view_media -> callback.handleViewMedia()
         R.id.menu_add_shortcut -> callback.handleAddShortcut()
         R.id.menu_search -> callback.handleSearch()
+        R.id.menu_hue_large_newest_message -> {
+          menuItem.isChecked = !menuItem.isChecked
+          callback.handleNewestMessageLargeChanged(menuItem.isChecked)
+        }
         R.id.menu_add_to_contacts -> callback.handleAddToContacts()
         R.id.menu_group_settings -> callback.handleManageGroup()
         R.id.menu_leave -> callback.handleLeavePushGroup()
@@ -290,6 +297,8 @@ internal object ConversationOptionsMenu {
     fun handleViewMedia()
     fun handleAddShortcut()
     fun handleSearch()
+    fun isNewestMessageLarge(): Boolean
+    fun handleNewestMessageLargeChanged(isLarge: Boolean)
     fun handleAddToContacts()
     fun handleManageGroup()
     fun handleLeavePushGroup()

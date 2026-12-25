@@ -44,6 +44,7 @@ import org.thoughtcrime.securesms.conversation.BodyBubbleLayoutTransition
 import org.thoughtcrime.securesms.conversation.ConversationAdapterBridge
 import org.thoughtcrime.securesms.conversation.ConversationItemDisplayMode
 import org.thoughtcrime.securesms.conversation.ConversationMessage
+import org.thoughtcrime.securesms.conversation.HuePreferences
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.HueColors
 import org.thoughtcrime.securesms.conversation.mutiselect.Multiselect
@@ -481,6 +482,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     val record = conversationMessage.messageRecord
     return binding.isIncoming &&
       bindingAdapterPosition == 0 &&
+      HuePreferences.isNewestMessageLarge(context) &&
       conversationContext.displayMode is ConversationItemDisplayMode.Standard &&
       !conversationMessage.threadRecipient.isReleaseNotes &&
       !record.isRemoteDelete &&
