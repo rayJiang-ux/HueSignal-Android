@@ -225,12 +225,8 @@ public class ReactionsConversationView extends LinearLayout {
       countView.setText(context.getString(R.string.ReactionsConversationView_plus, reaction.count));
     }
 
-    if (reaction.userWasSender) {
-      root.setBackground(ContextCompat.getDrawable(context, R.drawable.reaction_pill_background_selected));
-      countView.setTextColor(ContextCompat.getColor(context, R.color.reactions_pill_selected_text_color));
-    } else {
-      root.setBackground(ContextCompat.getDrawable(context, R.drawable.reaction_pill_background));
-    }
+    // Hue: your own reactions look like everyone else's
+    root.setBackground(ContextCompat.getDrawable(context, R.drawable.reaction_pill_background));
 
     return root;
   }
