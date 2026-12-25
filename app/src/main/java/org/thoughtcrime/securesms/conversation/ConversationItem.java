@@ -2070,6 +2070,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       reactionsWidth = reactionsView.getWidthBesideMessage();
     }
 
+    // Aligned with the message's edge and moved past it. Placing them next to the message would add its margin, which pushes them off screen.
+    setSideMargin(reactionsView, current.isOutgoing(), -reactionsWidth);
+
     if (isReleaseNotes) {
       return;
     }
