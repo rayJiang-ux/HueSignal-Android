@@ -130,9 +130,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private var reactionMeasureListener: ReactionMeasureListener = ReactionMeasureListener()
   private var formattedDate: FormattedDate? = null
   private var isLarge = false
-
-  // Hue: asked for by name, rather than read from the view, so that a message never shows in whatever the view fell back to
-  private val bodyTypeface: Typeface? by lazy { HueFont.getTypeface(context, HueFont.Weight.MEDIUM) }
+  private val bodyTypeface: Typeface? = binding.body.typeface
   private val largeBodyTypeface: Typeface? by lazy { HueFont.getTypeface(context, HueFont.Weight.BOLD) }
 
   private val bodyBubbleDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)

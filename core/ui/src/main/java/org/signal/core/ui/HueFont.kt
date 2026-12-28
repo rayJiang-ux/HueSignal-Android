@@ -35,9 +35,12 @@ object HueFont {
     theme.applyStyle(if (isAppFontOn) R.style.ThemeOverlay_Hue_AppFont else R.style.ThemeOverlay_Hue_SystemFont, true)
   }
 
+  /** The platform caches these, so asking again is cheap. */
   @JvmStatic
   fun getTypeface(context: Context, weight: Weight): Typeface? {
     return when {
+      // Made the way a view with a font and a weight makes it. Replies got theirs so, and kept it after a change of font on a Samsung phone
+      isAppFontOn && Build.VERSION.SDK_INT >= 28 -> Typeface.create(ResourcesCompat.getFont(context, R.font.hue), weight.value, false)
       isAppFontOn -> ResourcesCompat.getFont(context, weight.font)
       Build.VERSION.SDK_INT >= 28 -> Typeface.create(Typeface.DEFAULT, weight.value, false)
       weight == Weight.BOLD -> Typeface.DEFAULT_BOLD

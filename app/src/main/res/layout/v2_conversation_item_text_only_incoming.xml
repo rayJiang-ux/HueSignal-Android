@@ -132,6 +132,7 @@
             android:layout_marginEnd="@dimen/message_bubble_horizontal_padding"
             android:layout_marginBottom="@dimen/message_bubble_bottom_padding"
             android:letterSpacing="-0.01"
+            android:fontFamily="?attr/hueFont"
             android:textFontWeight="500"
             android:textAppearance="@style/Signal.Text.BodyLarge"
             android:textColor="@color/conversation_item_sent_text_primary_color"
