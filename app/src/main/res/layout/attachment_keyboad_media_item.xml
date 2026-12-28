@@ -23,7 +23,7 @@
         android:layout_marginEnd="6dp"
         android:layout_marginBottom="6dp"
         android:background="@drawable/transparent_black_pill"
-        android:fontFamily="@font/hue_medium"
+        android:fontFamily="?attr/hueFontMedium"
         android:paddingStart="8dp"
         android:paddingTop="4dp"
         android:paddingEnd="8dp"

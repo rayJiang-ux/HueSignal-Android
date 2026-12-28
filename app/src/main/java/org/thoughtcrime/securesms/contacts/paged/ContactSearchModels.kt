@@ -34,8 +34,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,6 +45,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.Disposable
 import org.signal.core.ui.compose.FastScrollCharacterProvider
+import org.signal.core.ui.compose.theme.currentHueFontFamily
 import org.signal.core.ui.util.SpanUtil
 import org.signal.core.util.BreakIteratorCompat
 import org.signal.core.util.requireDrawable
@@ -181,7 +180,7 @@ object ContactSearchModels {
             Text(
               text = letter,
               color = colorResource(R.color.signal_text_primary),
-              fontFamily = FontFamily(Font(CoreUiR.font.hue_medium, FontWeight.Medium)),
+              fontFamily = currentHueFontFamily(),
               fontWeight = FontWeight.Medium,
               fontSize = 16.sp,
               modifier = Modifier

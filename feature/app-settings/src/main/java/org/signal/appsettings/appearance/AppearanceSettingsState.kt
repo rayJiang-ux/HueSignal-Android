@@ -15,6 +15,7 @@ data class AppearanceSettingsState(
   val language: String = "zz",
   val theme: Theme = Theme.SYSTEM,
   val messageFontSize: Int = 16,
+  val isAppFontOn: Boolean = true, // Hue
   val isCompactNavigationBar: Boolean = false,
   val isSystemThemeAvailable: Boolean = true,
   val isAppIconSupported: Boolean = true,

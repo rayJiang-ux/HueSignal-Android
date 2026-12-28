@@ -34,6 +34,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.RecyclerView
 import org.signal.core.models.recipients.RecipientId
+import org.signal.core.ui.HueFont
 import org.signal.core.ui.util.ThemeUtil
 import org.signal.core.ui.util.ViewUtil
 import org.signal.core.util.StringUtil
@@ -129,7 +130,10 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private var reactionMeasureListener: ReactionMeasureListener = ReactionMeasureListener()
   private var formattedDate: FormattedDate? = null
   private var isLarge = false
-  private val bodyTypeface: Typeface? = binding.body.typeface
+
+  // Hue: asked for by name, rather than read from the view, so that a message never shows in whatever the view fell back to
+  private val bodyTypeface: Typeface? by lazy { HueFont.getTypeface(context, HueFont.Weight.MEDIUM) }
+  private val largeBodyTypeface: Typeface? by lazy { HueFont.getTypeface(context, HueFont.Weight.BOLD) }
 
   private val bodyBubbleDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
   private val footerDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
@@ -501,7 +505,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
   private fun presentBodySize() {
     val size = SignalStore.settings.messageFontSize.toFloat()
     binding.body.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isLarge) size * LARGE_BODY_SCALE else size)
-    binding.body.typeface = if (isLarge) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface
+    binding.body.typeface = if (isLarge) largeBodyTypeface else bodyTypeface
     binding.body.letterSpacing = if (isLarge) -0.03f else -0.01f
 
     if (binding.isIncoming) {

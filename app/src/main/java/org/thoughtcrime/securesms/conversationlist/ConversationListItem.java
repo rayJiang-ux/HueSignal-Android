@@ -42,7 +42,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -53,6 +52,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.makeramen.roundedimageview.RoundedDrawable;
 
 import org.signal.core.models.recipients.RecipientId;
+import org.signal.core.ui.HueFont;
 import org.signal.core.ui.fonts.SignalSymbols.Glyph;
 import org.signal.core.util.ContextUtil;
 import org.signal.core.util.DimensionUnit;
@@ -285,7 +285,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     observeDisplayBody(lifecycleOwner, displayBody);
 
     if (thread.getDate() > 0) {
-      dateView.setTypeface(ResourcesCompat.getFont(getContext(), thread.isRead() ? org.signal.core.ui.R.font.hue_regular : org.signal.core.ui.R.font.hue_medium));
+      dateView.setTypeface(HueFont.getTypeface(getContext(), thread.isRead() ? HueFont.Weight.REGULAR : HueFont.Weight.MEDIUM));
       dateView.setTextColor(thread.isRead() ? ContextCompat.getColor(getContext(), R.color.signal_text_secondary)
                                             : ContextCompat.getColor(getContext(), R.color.signal_text_primary));
 

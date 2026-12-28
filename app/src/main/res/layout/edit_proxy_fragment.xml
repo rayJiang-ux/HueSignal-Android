@@ -57,7 +57,7 @@
       android:layout_marginTop="25dp"
       android:layout_marginHorizontal="16dp"
       style="@style/Signal.Text.Preview"
-      android:fontFamily="@font/hue_medium"
+      android:fontFamily="?attr/hueFontMedium"
       android:textColor="@color/signal_accent_primary"
       android:text="@string/preferences_proxy_address"
       app:layout_constraintTop_toBottomOf="@id/edit_proxy_switch_title_description"/>

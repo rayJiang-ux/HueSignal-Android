@@ -31,7 +31,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `MainNavigationBar.kt`, `MainToolbar.kt`, `MainActivity.kt`: floating menu of separate boxes, the rounded top bar, and the tab's main action in it
 - `ConversationItem.java`, `HueBoxesDrawable.kt`: divide a photo and its caption, or a voice message, into boxes (`getHueBoxLayout`). `ConversationItemBodyBubble.java` puts the text beside the photo when `getHuePhotoBesideTextBounds` finds that it fits. `Projection.cropTo` keeps the colour drawing in step with those boxes
 - `V2ConversationItemShape.kt`, `dimens.xml`: corners and spacing of messages. Text messages and all others are drawn by separate code, so both have to change together
-- `V2ConversationItemTextOnlyViewHolder.kt`: `presentBodySize` makes the newest message large
+- `V2ConversationItemTextOnlyViewHolder.kt`: `presentBodySize` makes the newest message large. It also sets the typeface by name each time, instead of trusting what the view was created with, because plain messages were reported in the phone's typeface while replies were right
 - `HuePreferences.kt`: Hue's own settings, in a plain preferences file apart from Signal's storage. "Large newest message" in a chat's three-dot menu (`ConversationOptionsMenu.kt`) turns the large message off for all chats
 - `ShrinkWrapLinearLayout.kt`: `BoxWidth` widens text messages in steps so that they line up
 - `HueBoxToolbar.kt`, `v2_conversation_fragment.xml`: the boxes in a chat's top bar. `conversation_input_panel.xml`, `InputPanel.java`: the message field and the button beside it as boxes. Both take their colour from `HueColors.boxColor`
@@ -41,6 +41,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - `strings.xml`: the message field says "Squiggle message". Translations still say Signal
 - `ReactionsConversationView.java`, `reaction_pill_background.xml`: reactions as boxes. In a text message they sit in a notch: `arrangeReactions` in `V2ConversationItemTextOnlyViewHolder.kt` decides, `HueBoxNotch.kt` cuts the box and `EmojiTextView.wrapAroundNotch` keeps the text out of it. All other messages reserve room beside them in `setHueReactionMargins`, which also places them with a negative margin. A `toEndOf` rule would add the message's own margin and push them off screen
 - `EmojiTextView.kt`: text that shrinks to its longest line keeps 3px to spare (`applyLetterSpacingWidthFix`, `shrinkToLongestLine`, `fitToNotch`), also with negative letter spacing. Any narrower and short messages break onto an extra line
+- `HueFont.kt`, `hue_font.xml`, `HueFontSwitch.kt`: the "Squiggle font" switch under Settings > Appearance, on by default. Off means the phone's own typeface everywhere. Layouts and styles name `?attr/hueFont`, `hueFontMedium`, `hueFontSemibold` or `hueFontBold`, never `@font/hue`. `HueFontSwitch` sets those attributes on every activity's theme and reopens the open screens when the switch changes; without it, they fall back to the phone's typeface. Code calls `HueFont.getTypeface`, and Compose gets it from `SignalTheme`. Text drawn on pictures and in notifications isn't covered
 - `core/ui` `text_styles.xml`, `SpanUtil.java` and `fontFamily` in the layouts: the typeface everywhere the phone's own used to show, such as names, dates and bold parts of a line
 - `AppSettingsScreen.kt`: the profile is a colour block
 - The logo is Loop: one pen line with two loops, black on light blue (`ic_launcher_*`). The opening screen (`ic_splash*`), in-app logos (`ic_signal_logo_*`) and notification icon (`ic_notification*.png`) are the same line without the blue square. Every file has its own copy of the shape, so a change has to be made in all of them, the PNGs too
@@ -63,7 +64,7 @@ The 60-day expiry counts from the newest commit on `hue`, so a restyling commit 
 - On an unfolded phone the list is one black pane with rounded corners, from the title to the menu, with the same space around it as the conversation (`rememberMainPaneMetrics` in `MainActivity.kt`)
 - The top bar is a rounded grey box on every tab, and doesn't change when the list scrolls
 - New chat is a pencil in the top bar
-- Typeface: Bricolage Grotesque
+- Typeface: Bricolage Grotesque, or the phone's own with "Squiggle font" off
 
 ## Not done yet
 

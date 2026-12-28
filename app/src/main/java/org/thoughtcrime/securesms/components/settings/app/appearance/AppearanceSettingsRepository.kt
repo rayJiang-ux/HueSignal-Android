@@ -10,6 +10,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import kotlinx.coroutines.flow.Flow
 import org.signal.appsettings.appearance.AppearanceSettingsState
+import org.signal.core.ui.HueFont
 import org.signal.core.util.AppUtil
 import org.signal.locale.LanguageAvailability
 import org.signal.locale.LanguageInstallStatus
@@ -19,6 +20,7 @@ import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.util.DynamicTheme
+import org.thoughtcrime.securesms.util.HueFontSwitch
 
 /**
  * All of the storage access behind [AppearanceSettingsViewModel].
@@ -52,6 +54,13 @@ object AppearanceSettingsRepository {
 
   fun setMessageFontSize(size: Int) {
     SignalStore.settings.messageFontSize = size
+  }
+
+  /** Hue: whether the app is in its own font, rather than the phone's. */
+  fun isAppFontOn(): Boolean = HueFont.isAppFontOn
+
+  fun setAppFontOn(isOn: Boolean) {
+    HueFontSwitch.setAppFontOn(AppDependencies.application, isOn)
   }
 
   fun isCompactNavigationBar(): Boolean = SignalStore.settings.useCompactNavigationBar

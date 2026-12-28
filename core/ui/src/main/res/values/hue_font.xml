@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hue: which typeface the app's text is in. Views name one of these attributes, never a font. HueFont.kt applies one of the two overlays. -->
+<resources>
+    <attr name="hueFont" format="reference|string" />
+    <attr name="hueFontMedium" format="reference|string" />
+    <attr name="hueFontSemibold" format="reference|string" />
+    <attr name="hueFontBold" format="reference|string" />
+
+    <style name="ThemeOverlay.Hue.AppFont" parent="">
+        <item name="hueFont">@font/hue</item>
+        <item name="hueFontMedium">@font/hue_medium</item>
+        <item name="hueFontSemibold">@font/hue_semibold</item>
+        <item name="hueFontBold">@font/hue_bold</item>
+    </style>
+
+    <style name="ThemeOverlay.Hue.SystemFont" parent="">
+        <item name="hueFont">sans-serif</item>
+        <item name="hueFontMedium">sans-serif-medium</item>
+        <item name="hueFontSemibold">sans-serif-medium</item>
+        <item name="hueFontBold">sans-serif-medium</item>
+    </style>
+</resources>

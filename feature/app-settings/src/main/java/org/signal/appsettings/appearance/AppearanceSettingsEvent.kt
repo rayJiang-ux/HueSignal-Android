@@ -46,6 +46,9 @@ sealed interface AppearanceSettingsEvent {
   /** The user picked a message font size, in sp. */
   data class MessageFontSizeSelected(val size: Int) : AppearanceSettingsEvent
 
+  /** Hue: the user switched between the app's own font and the phone's. */
+  data class AppFontToggled(val isOn: Boolean) : AppearanceSettingsEvent
+
   /** The user tapped the navigation bar size row, which asks them to pick a size. */
   data object NavigationBarSizeClicked : AppearanceSettingsEvent
 

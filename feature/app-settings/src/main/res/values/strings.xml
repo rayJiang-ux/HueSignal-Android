@@ -430,6 +430,9 @@
     <!-- Clickable settings text allowing the user to change the icon visible on their phone\'s home screen. -->
     <string name="preferences__app_icon">App Icon</string>
     <string name="preferences_chats__message_text_size">Message font size</string>
+    <!-- Hue: switch between the app's own font and the phone's -->
+    <string name="preferences_app_font">Squiggle font</string>
+    <string name="preferences_app_font_description">Turn off to use your phone\'s font everywhere in the app</string>
     <string name="arrays__small">Small</string>
     <string name="arrays__normal">Normal</string>
     <string name="arrays__large">Large</string>

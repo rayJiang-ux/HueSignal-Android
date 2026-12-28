@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import org.signal.core.ui.CoreUiDependencies
+import org.signal.core.ui.HueFont
 import org.signal.core.ui.R
 import org.signal.core.ui.compose.ProvideIncognitoKeyboard
 
@@ -30,17 +31,20 @@ val HueFontFamily = FontFamily(
   Font(R.font.hue_bold, FontWeight.Bold)
 )
 
+/** Hue: [HueFontFamily], or the phone's typeface if the app's own is turned off. */
+fun currentHueFontFamily(): FontFamily = if (HueFont.isAppFontOn) HueFontFamily else FontFamily.Default
+
 /**
  * Headings and labels hyphenate a word too long for its line, rather than breaking it at an arbitrary letter. This also
  * lets lines break at a hyphen already in the text, which they otherwise don't. Body text is left alone.
  */
-private val typography = Typography().run {
+private fun createTypography(fontFamily: FontFamily): Typography = Typography().run {
   copy(
-    displayLarge = displayLarge.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
-    displayMedium = displayMedium.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
-    displaySmall = displaySmall.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    displayLarge = displayLarge.copy(fontFamily = fontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    displayMedium = displayMedium.copy(fontFamily = fontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    displaySmall = displaySmall.copy(fontFamily = fontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
     headlineLarge = headlineLarge.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontWeight = FontWeight.Bold,
       fontSize = 32.sp,
       lineHeight = 40.sp,
@@ -48,16 +52,16 @@ private val typography = Typography().run {
       hyphens = Hyphens.Auto
     ),
     headlineMedium = headlineMedium.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontWeight = FontWeight.Bold,
       fontSize = 28.sp,
       lineHeight = 36.sp,
       letterSpacing = 0.sp,
       hyphens = Hyphens.Auto
     ),
-    headlineSmall = headlineSmall.copy(fontFamily = HueFontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
+    headlineSmall = headlineSmall.copy(fontFamily = fontFamily, fontWeight = FontWeight.Bold, hyphens = Hyphens.Auto),
     titleLarge = titleLarge.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontWeight = FontWeight.Bold,
       fontSize = 22.sp,
       lineHeight = 28.sp,
@@ -65,7 +69,7 @@ private val typography = Typography().run {
       hyphens = Hyphens.Auto
     ),
     titleMedium = titleMedium.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 18.sp,
       lineHeight = 24.sp,
       letterSpacing = 0.0125.sp,
@@ -73,46 +77,46 @@ private val typography = Typography().run {
       hyphens = Hyphens.Auto
     ),
     titleSmall = titleSmall.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 16.sp,
       lineHeight = 22.sp,
       letterSpacing = 0.0125.sp,
       hyphens = Hyphens.Auto
     ),
     bodyLarge = bodyLarge.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 16.sp,
       lineHeight = 22.sp,
       letterSpacing = 0.0125.sp
     ),
     bodyMedium = bodyMedium.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 14.sp,
       lineHeight = 20.sp,
       letterSpacing = 0.0107.sp
     ),
     bodySmall = bodySmall.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 13.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.0192.sp
     ),
     labelLarge = labelLarge.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 14.sp,
       lineHeight = 20.sp,
       letterSpacing = 0.0107.sp,
       hyphens = Hyphens.Auto
     ),
     labelMedium = labelMedium.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 13.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.0192.sp,
       hyphens = Hyphens.Auto
     ),
     labelSmall = labelSmall.copy(
-      fontFamily = HueFontFamily,
+      fontFamily = fontFamily,
       fontSize = 12.sp,
       lineHeight = 16.sp,
       letterSpacing = 0.025.sp,
@@ -120,6 +124,9 @@ private val typography = Typography().run {
     )
   )
 }
+
+private val hueTypography = createTypography(HueFontFamily)
+private val systemTypography = createTypography(FontFamily.Default)
 
 private val lightColorScheme = lightColorScheme(
   primary = Color(0xFF000000),
@@ -258,7 +265,7 @@ fun SignalTheme(
     CompositionLocalProvider(LocalExtendedColors provides extendedColors, LocalSnackbarColors provides snackbarColors) {
       MaterialTheme(
         colorScheme = if (isDarkMode) darkColorScheme else lightColorScheme,
-        typography = typography,
+        typography = if (HueFont.isAppFontOn) hueTypography else systemTypography,
         content = content
       )
     }

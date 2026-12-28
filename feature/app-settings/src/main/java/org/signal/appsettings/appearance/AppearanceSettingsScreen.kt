@@ -55,6 +55,7 @@ object AppearanceSettingsTestTags {
   const val ROW_CHAT_COLOR_AND_WALLPAPER = "row-chat-color-and-wallpaper"
   const val ROW_APP_ICON = "row-app-icon"
   const val ROW_MESSAGE_FONT_SIZE = "row-message-font-size"
+  const val ROW_APP_FONT = "row-app-font"
   const val ROW_NAVIGATION_BAR_SIZE = "row-navigation-bar-size"
   const val BUTTON_NAVIGATION_BAR_NORMAL = "button-navigation-bar-normal"
   const val BUTTON_NAVIGATION_BAR_COMPACT = "button-navigation-bar-compact"
@@ -131,6 +132,17 @@ fun AppearanceSettingsScreen(
           selectedValue = state.messageFontSize.toString(),
           onSelected = { onEvent(AppearanceSettingsEvent.MessageFontSizeSelected(it.toInt())) },
           modifier = Modifier.testTag(AppearanceSettingsTestTags.ROW_MESSAGE_FONT_SIZE)
+        )
+      }
+
+      // Hue
+      item {
+        Rows.ToggleRow(
+          checked = state.isAppFontOn,
+          text = stringResource(R.string.preferences_app_font),
+          label = stringResource(R.string.preferences_app_font_description),
+          onCheckChanged = { onEvent(AppearanceSettingsEvent.AppFontToggled(it)) },
+          modifier = Modifier.testTag(AppearanceSettingsTestTags.ROW_APP_FONT)
         )
       }
 

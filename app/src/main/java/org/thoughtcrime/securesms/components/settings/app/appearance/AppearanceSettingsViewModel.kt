@@ -108,6 +108,11 @@ class AppearanceSettingsViewModel(
         _state.update { it.copy(messageFontSize = event.size) }
       }
 
+      is AppearanceSettingsEvent.AppFontToggled -> {
+        _state.update { it.copy(isAppFontOn = event.isOn) }
+        AppearanceSettingsRepository.setAppFontOn(event.isOn)
+      }
+
       AppearanceSettingsEvent.NavigationBarSizeClicked -> {
         _state.update { it.copy(dialog = AppearanceSettingsState.Dialog.NavigationBarSize(isCompact = it.isCompactNavigationBar)) }
       }
@@ -166,6 +171,7 @@ class AppearanceSettingsViewModel(
       language = AppearanceSettingsRepository.getLanguage(),
       theme = AppearanceSettingsRepository.getTheme(),
       messageFontSize = AppearanceSettingsRepository.getMessageFontSize(),
+      isAppFontOn = AppearanceSettingsRepository.isAppFontOn(),
       isCompactNavigationBar = AppearanceSettingsRepository.isCompactNavigationBar(),
       isSystemThemeAvailable = AppearanceSettingsRepository.isSystemThemeAvailable(),
       isAppIconSupported = AppearanceSettingsRepository.isAppIconSupported()
