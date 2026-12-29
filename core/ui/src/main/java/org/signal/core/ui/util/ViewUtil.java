@@ -49,6 +49,7 @@ import androidx.lifecycle.Lifecycle;
 import org.signal.core.util.concurrent.ListenableFuture;
 import org.signal.core.util.concurrent.SettableFuture;
 import org.signal.core.ui.view.Stub;
+import org.signal.core.util.HueScale;
 import org.signal.core.util.ServiceUtil;
 
 public final class ViewUtil {
@@ -215,7 +216,7 @@ public final class ViewUtil {
   }
 
   public static float pxToDp(float px) {
-    return px / Resources.getSystem().getDisplayMetrics().density;
+    return px / HueScale.getDensity();
   }
 
   public static int dpToPx(Context context, int dp) {
@@ -223,15 +224,15 @@ public final class ViewUtil {
   }
 
   public static int dpToPx(int dp) {
-    return Math.round(dp * Resources.getSystem().getDisplayMetrics().density);
+    return Math.round(dp * HueScale.getDensity());
   }
 
   public static int dpToSp(int dp) {
-    return (int) (dpToPx(dp) / Resources.getSystem().getDisplayMetrics().scaledDensity);
+    return (int) (dpToPx(dp) / HueScale.getScaledDensity());
   }
 
   public static int spToPx(float sp) {
-    return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, Resources.getSystem().getDisplayMetrics());
+    return (int) (TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, Resources.getSystem().getDisplayMetrics()) * HueScale.getRatio());
   }
 
   public static void updateLayoutParams(@NonNull View view, int width, int height) {
@@ -383,7 +384,7 @@ public final class ViewUtil {
       int result     = 0;
       int resourceId = view.getResources().getIdentifier("status_bar_height", "dimen", "android");
       if (resourceId > 0) {
-        result = view.getResources().getDimensionPixelSize(resourceId);
+        result = HueScale.systemDimensionPixelSize(view.getResources(), resourceId);
       }
       return result;
     }
@@ -402,7 +403,7 @@ public final class ViewUtil {
     int result     = 0;
     int resourceId = resources.getIdentifier("navigation_bar_height", "dimen", "android");
     if (resourceId > 0) {
-      result = resources.getDimensionPixelSize(resourceId);
+      result = HueScale.systemDimensionPixelSize(resources, resourceId);
     }
     return result;
   }

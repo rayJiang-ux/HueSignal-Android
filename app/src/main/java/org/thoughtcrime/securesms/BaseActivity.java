@@ -19,6 +19,7 @@ import org.signal.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.util.AppStartup;
 import org.signal.core.util.ConfigurationUtil;
+import org.signal.core.util.HueScale;
 import org.thoughtcrime.securesms.util.WindowUtil;
 import org.signal.locale.AppLocale;
 
@@ -82,6 +83,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     configuration.uiMode      = (configuration.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | mapNightModeToConfigurationUiMode(newBase, appCompatNightMode);
     configuration.orientation = Configuration.ORIENTATION_UNDEFINED;
+    HueScale.applyTo(configuration); // Hue: everything a little smaller
 
     applyOverrideConfiguration(configuration);
     if (AppLocale.isSplitInstall()) {

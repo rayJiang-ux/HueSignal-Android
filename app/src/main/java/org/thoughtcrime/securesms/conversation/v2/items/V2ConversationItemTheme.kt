@@ -46,6 +46,16 @@ class V2ConversationItemTheme(
     }
   }
 
+  /** Hue: null for the standard colour. */
+  @ColorInt
+  fun getReactionBoxColor(conversationMessage: ConversationMessage): Int? {
+    return if (conversationContext.hasWallpaper() && !conversationMessage.threadRecipient.isReleaseNotes) {
+      HueColors.reactionColor(context, conversationMessage.threadRecipient)
+    } else {
+      null
+    }
+  }
+
   @ColorInt
   fun getFooterForegroundColor(
     conversationMessage: ConversationMessage

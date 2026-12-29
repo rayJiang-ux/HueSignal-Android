@@ -34,6 +34,8 @@ object HueColors {
   private const val DARK_GROUND_SATURATION = 0.5f
   private const val DARK_BOX_LIGHTNESS = 0.33f
   private const val DARK_BOX_SATURATION = 0.4f
+  private const val DARK_REACTION_LIGHTNESS = 0.27f
+  private const val DARK_REACTION_SATURATION = 0.45f
 
   /** Colours with less saturation than this are greys, and stay that way in dark mode. */
   private const val GREY_SATURATION = 0.12f
@@ -106,6 +108,17 @@ object HueColors {
   fun boxColor(context: Context, recipient: Recipient): Int {
     return if (DynamicTheme.isDarkTheme(context)) {
       darkShade(chatColor(recipient), DARK_BOX_LIGHTNESS, DARK_BOX_SATURATION)
+    } else {
+      Color.WHITE
+    }
+  }
+
+  /** The colour of a reaction's box: in dark mode only slightly brighter than the background, so between that and a message. */
+  @JvmStatic
+  @ColorInt
+  fun reactionColor(context: Context, recipient: Recipient): Int {
+    return if (DynamicTheme.isDarkTheme(context)) {
+      darkShade(chatColor(recipient), DARK_REACTION_LIGHTNESS, DARK_REACTION_SATURATION)
     } else {
       Color.WHITE
     }

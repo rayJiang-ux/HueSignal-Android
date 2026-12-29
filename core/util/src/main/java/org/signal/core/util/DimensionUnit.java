@@ -1,12 +1,11 @@
 package org.signal.core.util;
 
-import android.content.res.Resources;
-
 import androidx.annotation.Dimension;
 import androidx.annotation.Px;
 
 /**
  * Core utility for converting different dimensional values.
+ * Hue: at the size that the app is drawn at, see {@link HueScale}.
  */
 public enum DimensionUnit {
   PIXELS {
@@ -19,20 +18,20 @@ public enum DimensionUnit {
     @Override
     @Dimension(unit = Dimension.DP)
     public float toDp(@Px float pixels) {
-      return pixels / Resources.getSystem().getDisplayMetrics().density;
+      return pixels / HueScale.getDensity();
     }
 
     @Override
     @Dimension(unit = Dimension.SP)
     public float toSp(@Px float pixels) {
-      return pixels / Resources.getSystem().getDisplayMetrics().scaledDensity;
+      return pixels / HueScale.getScaledDensity();
     }
   },
   DP {
     @Override
     @Px
     public float toPixels(@Dimension(unit = Dimension.DP) float dp) {
-      return dp * Resources.getSystem().getDisplayMetrics().density;
+      return dp * HueScale.getDensity();
     }
 
     @Override
@@ -51,7 +50,7 @@ public enum DimensionUnit {
     @Override
     @Px
     public float toPixels(@Dimension(unit = Dimension.SP) float sp) {
-      return sp * Resources.getSystem().getDisplayMetrics().scaledDensity;
+      return sp * HueScale.getScaledDensity();
     }
 
     @Override

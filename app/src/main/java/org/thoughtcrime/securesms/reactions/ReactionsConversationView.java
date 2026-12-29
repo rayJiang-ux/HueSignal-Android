@@ -2,6 +2,7 @@ package org.thoughtcrime.securesms.reactions;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -18,6 +20,7 @@ import org.signal.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.EmojiImageView;
 import org.signal.emoji.EmojiUtil;
+import org.thoughtcrime.securesms.conversation.colors.HueColors;
 import org.thoughtcrime.securesms.database.model.ReactionRecord;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.signal.core.ui.util.ViewUtil;
@@ -151,6 +154,23 @@ public class ReactionsConversationView extends LinearLayout {
     return true;
   }
 
+  /** Hue: the colour of the boxes, or null for the standard one. Call it after setReactions. */
+  public void setHueBoxColor(@Nullable @ColorInt Integer color) {
+    for (int i = 0; i < getChildCount(); i++) {
+      View pill = getChildAt(i);
+
+      // The standard colour is see-through, so this replaces it. A tint would be see-through too.
+      GradientDrawable background = (GradientDrawable) ContextCompat.getDrawable(getContext(), R.drawable.reaction_pill_background).mutate();
+      if (color != null) {
+        background.setColor(color);
+      }
+      pill.setBackground(background);
+
+      TextView countView = pill.findViewById(R.id.reactions_pill_count);
+      countView.setTextColor(color != null ? HueColors.onColor(color) : ContextCompat.getColor(getContext(), R.color.reactions_pill_text_color));
+    }
+  }
+
   private static @NonNull List<Reaction> buildSortedReactionsList(@NonNull List<ReactionRecord> records) {
     Map<String, Reaction> counters = new LinkedHashMap<>();
     RecipientId           selfId   = Recipient.self().getId();
@@ -225,8 +245,7 @@ public class ReactionsConversationView extends LinearLayout {
       countView.setText(context.getString(R.string.ReactionsConversationView_plus, reaction.count));
     }
 
-    // Hue: your own reactions look like everyone else's
-    root.setBackground(ContextCompat.getDrawable(context, R.drawable.reaction_pill_background));
+    // Hue: your own reactions look like everyone else's, see setHueBoxColor
 
     return root;
   }

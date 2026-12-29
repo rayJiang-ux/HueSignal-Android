@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.signal.core.util.HueScale
 
 /**
  * The last API level that lays out edge-to-edge through the legacy system UI flags, and the last one
@@ -226,7 +227,7 @@ private fun Int.hasFlag(flag: Int): Boolean = this and flag != 0
 
 private fun Resources.systemDimensionPixelSize(name: String): Int {
   val id = getIdentifier(name, "dimen", "android")
-  return if (id > 0) getDimensionPixelSize(id) else 0
+  return if (id > 0) HueScale.systemDimensionPixelSize(this, id) else 0
 }
 
 /**

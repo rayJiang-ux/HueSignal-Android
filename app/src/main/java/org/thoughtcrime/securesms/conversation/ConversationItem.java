@@ -2105,6 +2105,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       return;
     }
 
+    reactionsView.setHueBoxColor(hasWallpaper && !isReleaseNotes ? HueColors.reactionColor(context, conversationRecipient.get()) : null);
     setReactionsWithWidth(current, bodyBubble.getWidth());
     bodyBubble.setOnSizeChangedListener((width, height) -> setReactionsWithWidth(current, width));
   }

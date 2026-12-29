@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.mediasend.v2.gallery
 
 import android.content.Context
-import android.content.res.Resources
 import android.view.MotionEvent
 import android.view.animation.LinearInterpolator
 import android.widget.OverScroller
 import androidx.recyclerview.widget.RecyclerView
+import org.signal.core.util.HueScale
 
 class MediaGalleryGridItemTouchListener : RecyclerView.OnItemTouchListener {
   private var isActive = false
@@ -33,7 +33,7 @@ class MediaGalleryGridItemTouchListener : RecyclerView.OnItemTouchListener {
   private var bottomBoundFrom = 0
   private var bottomBoundTo = 0
   private var maxScrollDistance = 16
-  private var autoScrollDistance = (Resources.getSystem().displayMetrics.density * 56).toInt()
+  private var autoScrollDistance = (HueScale.density * 56).toInt()
   private var touchRegionTopOffset = 0
   private var touchRegionBottomOffset = 0
   private var scrollAboveTopRegion = true

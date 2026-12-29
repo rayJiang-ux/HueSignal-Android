@@ -1,7 +1,6 @@
 package org.thoughtcrime.securesms.conversation;
 
 import android.animation.ValueAnimator;
-import android.content.res.Resources;
 import android.view.View;
 import android.view.animation.Interpolator;
 
@@ -9,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationElement;
+import org.signal.core.util.HueScale;
 import org.signal.core.util.Util;
 
 import java.util.List;
@@ -98,7 +98,7 @@ final class ConversationSwipeAnimationHelper {
   }
 
   private static int dpToPx(int dp) {
-    return (int) (dp * Resources.getSystem().getDisplayMetrics().density);
+    return (int) (dp * HueScale.getDensity());
   }
 
   private static final class BubblePositionInterpolator implements Interpolator {

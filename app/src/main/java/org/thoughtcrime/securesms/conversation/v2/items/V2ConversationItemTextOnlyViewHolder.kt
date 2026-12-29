@@ -863,6 +863,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       binding.reactions.clear()
     } else {
       binding.reactions.setReactions(conversationMessage.messageRecord.reactions, false)
+      binding.reactions.setHueBoxColor(themeDelegate.getReactionBoxColor(conversationMessage))
       binding.reactions.setOnClickListener {
         if (conversationContext.selectedItems.isEmpty()) {
           conversationContext.clickListener
