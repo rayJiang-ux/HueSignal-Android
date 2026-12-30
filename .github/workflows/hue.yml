@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: squiggle-app-${{ github.ref }}
+  group: hue-app-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   apk:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Free up disk space
