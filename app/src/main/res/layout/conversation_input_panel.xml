@@ -28,7 +28,7 @@
         android:layout_height="40dp"
         android:layout_marginStart="14dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="1dp"
         android:background="@drawable/circle_tintable"
         android:backgroundTint="@color/signal_colorOnSurfaceVariant"
         android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -45,9 +45,9 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="6dp"
         android:background="@drawable/compose_background"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/button_toggle"
@@ -155,7 +155,7 @@
             android:minHeight="@dimen/conversation_compose_height"
             android:nextFocusRight="@+id/send_button"
             android:nextFocusForward="@+id/send_button"
-            android:paddingVertical="8dp"
+            android:paddingVertical="6dp"
             tools:hint="Send TextSecure message">
 
             <requestFocus />
@@ -273,7 +273,7 @@
             android:background="@drawable/circle_touch_highlight_background"
             android:contentDescription="@string/ConversationActivity_add_attachment"
             android:nextFocusLeft="@+id/embedded_text_editor"
-            android:padding="14dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             app:srcCompat="@drawable/symbol_plus_24"
             app:tint="@color/conversation_send_button_tint" />
@@ -286,7 +286,7 @@
             android:background="@drawable/circle_touch_highlight_background"
             android:contentDescription="@string/ConversationActivity_send_edit"
             android:nextFocusLeft="@+id/embedded_text_editor"
-            android:padding="14dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             app:srcCompat="@drawable/symbol_check_24"
             app:tint="@color/conversation_send_button_tint" />
@@ -298,7 +298,7 @@
             android:background="@drawable/circle_touch_highlight_background"
             android:contentDescription="@string/conversation_activity__send"
             android:nextFocusLeft="@+id/embedded_text_editor"
-            android:padding="14dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             app:srcCompat="@drawable/ic_send_unlock_24"
             app:tint="@color/conversation_send_button_tint" />

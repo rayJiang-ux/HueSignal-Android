@@ -21,8 +21,8 @@
 
         <org.thoughtcrime.securesms.avatar.view.AvatarView
             android:id="@+id/contact_photo_image"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:clickable="true"
             android:contentDescription="@string/conversation_list_item_view__contact_photo_image"
             android:cropToPadding="true"
@@ -32,11 +32,11 @@
 
         <org.thoughtcrime.securesms.badges.BadgeImageView
             android:id="@+id/badge"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
             android:layout_gravity="start|top"
-            android:layout_marginStart="18dp"
-            android:layout_marginTop="18dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
             android:contentDescription="@string/ImageView__badge"
             app:badge_size="small" />
     </FrameLayout>
@@ -54,6 +54,8 @@
         app:layout_constraintVertical_chainStyle="packed"
         app:layout_constraintHorizontal_bias="0"
         android:layout_marginStart="10dp"
+        android:includeFontPadding="false"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:drawablePadding="3dp"
         android:ellipsize="end"
@@ -98,10 +100,12 @@
             android:layout_marginEnd="3dp"
             android:ellipsize="end"
             android:gravity="center_vertical"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/ConversationTitleView_verified"
             android:textColor="@color/signal_colorOnSurfaceVariant"
-            android:textDirection="ltr" />
+            android:textDirection="ltr"
+            android:textSize="12sp" />
 
         <org.thoughtcrime.securesms.components.emoji.EmojiTextView
             android:id="@+id/subtitle"
@@ -111,9 +115,11 @@
             android:layout_gravity="center_vertical|start"
             android:ellipsize="end"
             android:gravity="center_vertical"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/signal_colorOnSurfaceVariant"
             android:textDirection="ltr"
+            android:textSize="12sp"
             tools:text="(123) 123-1234" />
 
         </LinearLayout>

@@ -7,6 +7,6 @@
         android:color="@color/signal_colorSurfaceVariant" />
 
     <corners
-        android:radius="20dp" />
+        android:radius="@dimen/hue_bar_corner_radius" />
 
 </shape>

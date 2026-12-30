@@ -344,8 +344,8 @@ private fun SearchToolbar(
       },
       modifier = modifier
         .background(color = MaterialTheme.colorScheme.surface)
-        .height(dimensionResource(R.dimen.signal_m3_toolbar_height))
-        .padding(horizontal = 16.dp, vertical = 10.dp)
+        .height(52.dp)
+        .padding(horizontal = 12.dp, vertical = 4.dp)
         .fillMaxWidth()
         .focusRequester(focusRequester)
     )
@@ -370,6 +370,7 @@ private fun ArchiveToolbar(
     colors = TopAppBarDefaults.topAppBarColors(
       containerColor = state.barColor ?: MaterialTheme.colorScheme.surface
     ),
+    expandedHeight = 48.dp,
     navigationIcon = {
       IconButtons.IconButton(onClick = {
         callback.onCloseArchiveClick()
@@ -400,17 +401,17 @@ private fun PrimaryToolbar(
     colors = TopAppBarDefaults.topAppBarColors(
       containerColor = Color.Transparent
     ),
-    expandedHeight = 52.dp,
+    expandedHeight = 44.dp,
     windowInsets = WindowInsets(0, 0, 0, 0),
     modifier = Modifier
       .windowInsetsPadding(WindowInsets.statusBarsCompat)
-      .padding(horizontal = 12.dp, vertical = if (LocalResources.current.rememberIsSplitPane()) 12.dp else 6.dp)
-      .clip(RoundedCornerShape(20.dp))
+      .padding(horizontal = 12.dp, vertical = if (LocalResources.current.rememberIsSplitPane()) 8.dp else 4.dp)
+      .clip(RoundedCornerShape(dimensionResource(R.dimen.hue_bar_corner_radius)))
       .background(SignalTheme.colors.colorSurface2),
     title = {
       Text(
         text = stringResource(state.destination.label),
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.titleLarge,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = 2.dp)
@@ -512,14 +513,14 @@ private fun ProfileAction(
   Box(
     contentAlignment = Alignment.Center,
     modifier = Modifier
-      .padding(end = 8.dp)
-      .size(48.dp)
+      .padding(end = 6.dp)
+      .size(40.dp)
   ) {
     AvatarImage(
       recipient = state.self,
       modifier = Modifier
         .clip(CircleShape)
-        .size(34.dp),
+        .size(28.dp),
       contentDescription = contentDescription
     )
 
@@ -531,7 +532,7 @@ private fun ProfileAction(
           enabled = enabled,
           onClick = callback::onSettingsClick,
           interactionSource = interactionSource,
-          indication = ripple(radius = 17.dp)
+          indication = ripple(radius = 16.dp)
         )
         .semantics {
           this.contentDescription = contentDescription
@@ -543,13 +544,13 @@ private fun ProfileAction(
     BadgeImageSmall(
       badge = badge,
       modifier = Modifier
-        .padding(start = 14.dp, top = 16.dp)
-        .size(16.dp)
+        .padding(start = 12.dp, top = 14.dp)
+        .size(14.dp)
     )
 
     HeadsUpIndicator(
       state = state,
-      modifier = Modifier.padding(start = 20.dp, bottom = 20.dp)
+      modifier = Modifier.padding(start = 16.dp, bottom = 16.dp)
     )
   }
 }

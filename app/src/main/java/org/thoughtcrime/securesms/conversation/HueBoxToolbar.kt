@@ -26,8 +26,8 @@ class HueBoxToolbar @JvmOverloads constructor(
 ) : DarkOverflowToolbar(context, attrs) {
 
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }
-  private val radius = resources.getDimension(R.dimen.message_corner_radius)
-  private val verticalInset = 4f.dp
+  private val radius = resources.getDimension(R.dimen.hue_bar_corner_radius)
+  private val verticalInset = 3f.dp
 
   fun setBoxColor(@ColorInt color: Int) {
     if (paint.color != color) {
