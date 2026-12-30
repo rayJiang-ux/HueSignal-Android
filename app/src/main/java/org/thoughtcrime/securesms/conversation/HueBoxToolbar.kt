@@ -13,7 +13,6 @@ import android.util.AttributeSet
 import androidx.annotation.ColorInt
 import androidx.core.view.children
 import androidx.core.view.isVisible
-import org.signal.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.views.DarkOverflowToolbar
 
@@ -27,7 +26,7 @@ class HueBoxToolbar @JvmOverloads constructor(
 
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }
   private val radius = resources.getDimension(R.dimen.hue_bar_corner_radius)
-  private val verticalInset = 3f.dp
+  private val verticalInset = resources.getDimension(R.dimen.hue_conversation_toolbar_box_inset)
 
   fun setBoxColor(@ColorInt color: Int) {
     if (paint.color != color) {

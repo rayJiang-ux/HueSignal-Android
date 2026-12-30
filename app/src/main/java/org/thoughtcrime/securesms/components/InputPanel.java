@@ -4,11 +4,14 @@ import android.animation.Animator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.text.SpannableString;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.TouchDelegate;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AlphaAnimation;
@@ -129,6 +132,8 @@ public class InputPanel extends ConstraintLayout
   @Nullable private Integer  hueBoxColor;
   private           int      reservedTopSpace;
 
+  private final Rect hueButtonTouchArea = new Rect();
+
   private boolean hideForMessageRequestState;
   private boolean hideForGroupState;
   private boolean hideForBlockedState;
@@ -226,6 +231,38 @@ public class InputPanel extends ConstraintLayout
     }
 
     super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+  }
+
+  @Override
+  protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+    super.onLayout(changed, left, top, right, bottom);
+    updateHueButtonTouchArea();
+  }
+
+  /**
+   * Hue: the button beside the message field is a small box, so taps in the empty space around it count too: up to the edge of
+   * the screen, and halfway to the message field. Taps on the field itself, and on the icons in it, stay with those.
+   */
+  private void updateHueButtonTouchArea() {
+    MarginLayoutParams composeParams = (MarginLayoutParams) composeContainer.getLayoutParams();
+    boolean            buttonOnRight = buttonToggle.getLeft() >= composeContainer.getRight();
+
+    Rect area = new Rect(buttonOnRight ? (composeContainer.getRight() + buttonToggle.getLeft()) / 2 : 0,
+                         Math.max(0, buttonToggle.getTop() - composeParams.topMargin),
+                         buttonOnRight ? getWidth() : (buttonToggle.getRight() + composeContainer.getLeft()) / 2,
+                         Math.min(getHeight(), buttonToggle.getBottom() + composeParams.bottomMargin));
+
+    if (!area.equals(hueButtonTouchArea)) {
+      hueButtonTouchArea.set(area);
+      setTouchDelegate(new TouchDelegate(area, buttonToggle) {
+        @Override
+        public boolean onTouchEvent(@NonNull MotionEvent event) {
+          // The button is hidden while a voice message is being recorded
+          boolean ignored = event.getActionMasked() == MotionEvent.ACTION_DOWN && !buttonToggle.isShown();
+          return !ignored && super.onTouchEvent(event);
+        }
+      });
+    }
   }
 
   /**

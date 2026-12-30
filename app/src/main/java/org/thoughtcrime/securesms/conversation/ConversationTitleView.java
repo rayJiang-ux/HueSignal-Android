@@ -2,11 +2,13 @@ package org.thoughtcrime.securesms.conversation;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -74,6 +76,30 @@ public class ConversationTitleView extends ConstraintLayout {
 
     ViewUtil.setTextViewGravityStart(this.title, getContext());
     ViewUtil.setTextViewGravityStart(this.subtitle, getContext());
+    limitTextToBox();
+  }
+
+  /**
+   * Hue: the box behind the title is too low for two lines in the phone's largest font sizes. Once they fill it they stop
+   * growing with that setting, instead of being cut off.
+   */
+  private void limitTextToBox() {
+    int boxHeight  = getResources().getDimensionPixelSize(R.dimen.hue_conversation_toolbar_height) -
+                     getResources().getDimensionPixelSize(R.dimen.hue_conversation_toolbar_box_inset) * 2;
+    int textHeight = getLineHeight(title) + Math.max(getLineHeight(subtitle), Math.max(getLineHeight(verifiedSubtitle), getLineHeight(expirationBadgeTime)));
+
+    if (textHeight > boxHeight) {
+      float scale = (float) boxHeight / textHeight;
+
+      for (TextView view : new TextView[] { title, subtitle, verifiedSubtitle, expirationBadgeTime }) {
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.getTextSize() * scale);
+      }
+    }
+  }
+
+  private static int getLineHeight(@NonNull TextView view) {
+    Paint.FontMetricsInt metrics = view.getPaint().getFontMetricsInt();
+    return view.getIncludeFontPadding() ? metrics.bottom - metrics.top : metrics.descent - metrics.ascent;
   }
 
   @Override
