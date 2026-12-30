@@ -4,12 +4,12 @@ The app is called **Squiggle** on the phone (`app_name`). The branches, files, s
 
 An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
 
-**This is the `hue-bento` trial branch.** It tries Bento, on the home screen and inside chats, on top of `hue`. If it is kept, merge it into `hue` and remove this paragraph. If not, delete the branch.
+**The `hue` branch is Squiggle, the main version.** Ty decided this on 30 December 2026. Start all new work from the newest commit on `hue`. The box layout ("Bento") and the smaller size used to be trials on other branches and are now part of it. `hue-bento` was where Squiggle was built until then. It was brought level with `hue` on that day, and nothing new should start there. The `hue-design` and `claude/...` branches are older steps that `hue` already contains.
 
 ## Rules
 
 - Change styling and layout only. Leave encryption, networking and database code as upstream has it.
-- Work on the `hue` branch. Keep `main` identical to `signalapp/Signal-Android`.
+- Work on the `hue` branch, or on a branch started from it. Keep `main` identical to `signalapp/Signal-Android`.
 - Mark changes inside upstream files with a `Hue:` comment, so merges are easy to follow.
 - Never commit a signing key. It lives in the repository secret `HUE_SIGNING_KEY`, as `<password>:<base64 keystore>` (key alias `hue`).
 
