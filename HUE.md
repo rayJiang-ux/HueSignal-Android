@@ -1,22 +1,22 @@
 # Hue
 
-The app is called **Squiggle** on the phone (`app_name`). The branches, files, signing key and code comments keep the project's first name, Hue. The application ID must stay the same whatever the name is, or updates won't install over the app.
+The app is called **Squiggle** on the phone (`app_name`). The files, signing key and code comments keep the project's first name, Hue. The application ID must stay the same whatever the name is, or updates won't install over the app.
 
 An unofficial, restyled build of Signal for Android. Not affiliated with or endorsed by Signal Messenger LLC. Licensed under the GNU AGPLv3, like the original.
 
-**The `hue` branch is Squiggle, the main version.** Ty decided this on 30 December 2026. Start all new work from the newest commit on `hue`. The box layout ("Bento") and the smaller size used to be trials on other branches and are now part of it. `hue-bento` was where Squiggle was built until then. It was brought level with `hue` on that day, and nothing new should start there. The `hue-design` and `claude/...` branches are older steps that `hue` already contains.
+**The `squiggle` branch is the main version.** It was called `hue` until 30 December 2026, when Ty made Squiggle the main version and had the branch renamed. Start all new work from the newest commit on `squiggle`. The box layout ("Bento") and the smaller size used to be trials on other branches and are now part of it. `hue-bento` was where Squiggle was built until then, and nothing new should start there. The `hue-bento`, `hue-design` and `claude/...` branches are older steps that `squiggle` already contains.
 
 ## Rules
 
 - Change styling and layout only. Leave encryption, networking and database code as upstream has it.
-- Work on the `hue` branch, or on a branch started from it. Keep `main` identical to `signalapp/Signal-Android`.
+- Work on the `squiggle` branch, or on a branch started from it. Keep `main` identical to `signalapp/Signal-Android`.
 - Mark changes inside upstream files with a `Hue:` comment, so merges are easy to follow.
 - Never commit a signing key. It lives in the repository secret `HUE_SIGNING_KEY`, as `<password>:<base64 keystore>` (key alias `hue`).
 
 ## Updating
 
-Sync `main` with upstream, merge it into `hue`, and push `hue`. Do this for every Signal release, and quickly for security fixes.
-The 60-day expiry counts from the newest commit on `hue`, so a restyling commit resets it without bringing in Signal's fixes. Don't use the expiry warning as the reminder to update.
+Sync `main` with upstream, merge it into `squiggle`, and push `squiggle`. Do this for every Signal release, and quickly for security fixes.
+The 60-day expiry counts from the newest commit on `squiggle`, so a restyling commit resets it without bringing in Signal's fixes. Don't use the expiry warning as the reminder to update.
 
 ## Changed so far
 
