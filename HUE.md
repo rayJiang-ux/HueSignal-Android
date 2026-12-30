@@ -66,7 +66,7 @@ The 60-day expiry counts from the newest commit on `squiggle`, so a restyling co
 - On an unfolded phone the list is one black pane with rounded corners, from the title to the menu, with the same space around it as the conversation (`rememberMainPaneMetrics` in `MainActivity.kt`)
 - The top bar is a rounded grey box on every tab, and doesn't change when the list scrolls
 - New chat is a pencil in the top bar
-- Typeface: Bricolage Grotesque, or the phone's own with "Squiggle font" off
+- Typeface: Google Sans Text, or the phone's own with "Squiggle font" off. It is the small-size design of Google Sans 14.000 (github.com/googlefonts/googlesans, SIL Open Font License): the variable font from Google Fonts fixed at `opsz` 17, `GRAD` 0 and weights 400, 500, 600 and 700, as `hue_*.ttf`. Only Latin, Greek, Cyrillic and symbols are kept, to save space; other scripts show in the phone's typeface. It was Bricolage Grotesque until 30 December 2026
 
 ## Not done yet
 
